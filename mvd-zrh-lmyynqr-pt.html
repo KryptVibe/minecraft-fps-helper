@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Minecraft FPS Helper — מודים ו־FPS למיינקראפט</title>
+<meta name="description" id="metaDesc" content="Minecraft FPS Helper — אילו מודי FPS להוריד למיינקראפט בלי שיידרים או עם E-LITE, אילו הגדרות לשים במחשב ובטלפון, ותיקונים לבעיות נפוצות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Noto+Sans+Arabic:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#aee3f5; --bg2:#d8f3e3; --card:#fffdf4; --card2:#f3ecd8; --ink:#26301c; --muted:#5c6650;
+  --line:#26301c; --grass:#58a832; --grass-d:#3c7a22; --dirt:#8a5a33; --dirt-d:#6b4223;
+  --gold:#f2b705; --red:#d64533; --blue:#2b7fd4; --chip:#e7f2d8; --shadow:6px 6px 0 rgba(38,48,28,.9);
+  --code:#26301c; --code-ink:#b8f28a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101a24; --bg2:#16281c; --card:#1d2a1e; --card2:#243324; --ink:#eef6df; --muted:#b3c2a4;
+    --line:#0a0f08; --grass:#6cc24a; --grass-d:#4c9433; --dirt:#9c6a3d; --dirt-d:#7a4f27;
+    --gold:#ffc61a; --red:#ff6b57; --blue:#5aa9ec; --chip:#2c4429; --shadow:6px 6px 0 rgba(0,0,0,.85);
+    --code:#0d140c; --code-ink:#b8f28a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+body{
+  margin:0; font-family:"Rubik","Noto Sans Arabic",system-ui,sans-serif; color:var(--ink); line-height:1.55;
+  background:
+    linear-gradient(180deg,var(--bg) 0,var(--bg2) 340px,transparent 341px),
+    var(--bg2);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,[role="button"],select,summary,input{font:inherit}
+button,summary{min-height:44px;cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+.pixel{font-family:"Press Start 2P",monospace;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- language bar ---------- */
+.langbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;
+  background:var(--card);border:4px solid var(--line);box-shadow:var(--shadow);padding:12px 14px}
+.langlabel{font-weight:900;font-size:1.05rem}
+.langbtns{display:flex;flex-wrap:wrap;gap:8px}
+.langbtns button{border:3px solid var(--line);background:var(--card2);color:var(--ink);
+  padding:6px 14px;font-weight:700}
+.langbtns button[aria-pressed="true"]{background:var(--grass);color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.langbtns button:active{transform:translate(2px,2px)}
+
+/* ---------- hero ---------- */
+.hero{padding:34px 0 8px;display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:22px}}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;margin:.35em 0 .3em;font-weight:900}
+h1 .hl{background:var(--grass);color:#fff;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  box-shadow:4px 4px 0 var(--line)}
+.lede{font-size:1.12rem;color:var(--muted);max-width:34em;margin:0}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.quick a{
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;text-decoration:none;font-weight:700;
+  color:var(--ink);background:var(--card);border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);
+}
+.quick a:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.quick a.main{background:var(--gold);color:#26301c}
+
+/* pixel scene */
+.scene{border:4px solid var(--line);box-shadow:var(--shadow);background:linear-gradient(180deg,#8fd8f7 0 55%,#bdeeb0 55% 100%);
+  aspect-ratio:4/3;position:relative;overflow:hidden;image-rendering:pixelated}
+@media (prefers-color-scheme: dark){.scene{background:linear-gradient(180deg,#13263f 0 55%,#1d3a24 55% 100%)}}
+.sun{position:absolute;top:9%;inset-inline-start:10%;width:15%;aspect-ratio:1;background:#ffd83d;border:4px solid #e0a800;
+  box-shadow:0 0 0 6px rgba(255,216,61,.35)}
+.cloud{position:absolute;background:#fff;height:7%;border:3px solid rgba(38,48,28,.25)}
+.cloud.c1{top:14%;inset-inline-end:12%;width:34%}
+.cloud.c2{top:30%;inset-inline-start:38%;width:24%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:
+   repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 26px,transparent 26px 52px),
+   repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 26px,transparent 26px 52px),
+   linear-gradient(180deg,var(--grass) 0 22%,var(--dirt) 22% 100%)}
+.block{position:absolute;width:13%;aspect-ratio:1;border:4px solid var(--line);
+  background:linear-gradient(180deg,var(--grass) 0 26%,var(--dirt) 26% 100%)}
+.block.b1{bottom:34%;inset-inline-start:14%}
+.block.b2{bottom:34%;inset-inline-start:27%}
+.block.b3{bottom:47%;inset-inline-start:27%}
+.tree{position:absolute;bottom:34%;inset-inline-end:16%;width:11%;height:34%;
+  background:linear-gradient(180deg,#2f7a1e 0 55%,#6b4223 55% 100%);border:4px solid var(--line)}
+.fps-tag{position:absolute;top:10px;inset-inline-end:10px;background:var(--code);color:var(--code-ink);
+  padding:8px 10px;font-size:.72rem;border:3px solid var(--line);direction:ltr}
+
+/* ---------- share box ---------- */
+.sharebox{margin-top:16px;background:var(--gold);color:#26301c;border:4px solid var(--line);
+  box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 20px;
+  align-items:center;justify-content:space-between}
+.sharebox .txt{flex:1 1 260px;min-width:0}
+.sharebox h2{font-size:1.45rem;margin:0;line-height:1.2}
+.sharebox p{margin:4px 0 0;color:#4a3d10;font-size:.98rem}
+.sharebtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sharebtns button,.sharebtns a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;
+  border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:900;
+  text-decoration:none;box-shadow:4px 4px 0 var(--line);cursor:pointer}
+.sharebtns button:active,.sharebtns a:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.sharebtns .main{background:var(--grass-d);color:#fff;font-size:1.08rem;padding-inline:24px}
+.sharemsg{flex-basis:100%;font-weight:900;min-height:1.2em}
+.sharemsg:empty{display:none}
+@media(max-width:560px){
+  .sharebox{padding:14px}
+  .sharebtns{width:100%}
+  .sharebtns .main{flex:1 1 100%}
+  .sharebtns button:not(.main),.sharebtns a{flex:1 1 auto}
+}
+
+/* ---------- mode switch ---------- */
+.switchbar{position:sticky;top:10px;z-index:20;margin:26px 0 6px;background:var(--card);
+  border:4px solid var(--line);box-shadow:var(--shadow);padding:14px}
+.switchbar p{margin:0 0 10px;font-weight:900;font-size:1.05rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{
+  border:3px solid var(--line);background:var(--card2);color:var(--ink);padding:12px 10px;
+  font-weight:900;font-size:1.05rem;text-align:center;line-height:1.3;
+}
+.seg button small{display:block;font-weight:500;font-size:.85rem;color:var(--muted);margin-top:2px}
+.seg button[aria-pressed="true"]{background:var(--grass);color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22)}
+.seg button[aria-pressed="true"] small{color:#eaffdf}
+.devrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.devrow span{font-weight:700;color:var(--muted)}
+.devrow button{border:3px solid var(--line);background:var(--card);color:var(--ink);padding:6px 16px;font-weight:700}
+.devrow button[aria-pressed="true"]{background:var(--gold);color:#26301c}
+
+/* ---------- sections ---------- */
+section{margin-top:44px;scroll-margin-top:200px}
+@media(max-width:700px){
+  .switchbar{position:static}
+  section{scroll-margin-top:16px}
+}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:900;margin:0 0 6px;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 18px;max-width:46em}
+.rule{height:14px;margin-bottom:20px;border:3px solid var(--line);
+  background:linear-gradient(180deg,var(--grass) 0 45%,var(--dirt) 45% 100%)}
+
+/* mod cards */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.mod{background:var(--card);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);padding:16px;
+  display:flex;flex-direction:column;gap:8px}
+.mod .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mod h3{margin:0;font-size:1.18rem;direction:ltr;unicode-bidi:isolate}
+.tag{font-size:.78rem;font-weight:900;padding:2px 9px;border:2px solid var(--line)}
+.tag.must{background:var(--grass);color:#fff}
+.tag.rec{background:var(--gold);color:#26301c}
+.tag.opt{background:var(--chip);color:var(--ink)}
+.tag.shader{background:var(--blue);color:#fff}
+.mod p{margin:0;color:var(--muted);flex:1}
+.mod .where{font-size:.88rem;background:var(--card2);border:2px dashed var(--muted);padding:6px 10px}
+.mod .where code{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.dl{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;
+  background:var(--grass-d);color:#fff;font-weight:900;text-decoration:none;border:3px solid var(--line)}
+.dl:active{transform:translate(2px,2px)}
+.note{background:var(--card);border:3px solid var(--line);border-inline-start:12px solid var(--gold);
+  padding:14px 16px;margin-top:18px}
+.note.red{border-inline-start-color:var(--red)}
+.note p{margin:0}
+.note p+p{margin-top:8px}
+
+/* settings table -> stacked rows */
+.settings{background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow)}
+.setrow{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:13px 16px;align-items:center}
+.setrow+.setrow{border-top:2px solid var(--card2)}
+.setrow .name{font-weight:700}
+.setrow .name .en{direction:ltr;unicode-bidi:isolate}
+.setrow .why{grid-column:1/-1;color:var(--muted);font-size:.93rem;margin-top:-4px}
+.setrow .val{font-weight:900;background:var(--chip);border:2px solid var(--line);padding:3px 12px;
+  direction:ltr;unicode-bidi:isolate;white-space:nowrap;text-align:center}
+@media(max-width:520px){.setrow{grid-template-columns:1fr}.setrow .val{justify-self:start}}
+
+/* steps */
+.steps{counter-reset:step;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:52px 1fr;gap:14px;background:var(--card);
+  border:3px solid var(--line);padding:16px;box-shadow:5px 5px 0 var(--line)}
+.step::before{counter-increment:step;content:counter(step);font-family:"Press Start 2P",monospace;
+  background:var(--dirt);color:#fff;border:3px solid var(--line);width:52px;height:52px;
+  display:flex;align-items:center;justify-content:center;font-size:1rem}
+.step h3{margin:2px 0 4px}
+.step p{margin:0;color:var(--muted)}
+.step code{background:var(--code);color:var(--code-ink);padding:1px 7px;direction:ltr;unicode-bidi:isolate;font-size:.92em}
+
+/* do / dont */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.twocol{grid-template-columns:1fr}}
+.panel{background:var(--card);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);padding:18px}
+.panel h3{margin:0 0 10px;font-size:1.2rem}
+.panel ul{margin:0;padding-inline-start:1.2em;display:grid;gap:9px}
+.panel li::marker{font-weight:900}
+.panel.good li::marker{color:var(--grass-d)}
+.panel.bad li::marker{color:var(--red)}
+
+/* faq */
+details{background:var(--card);border:3px solid var(--line);margin-top:12px;box-shadow:5px 5px 0 var(--line)}
+summary{padding:14px 16px;font-weight:900;font-size:1.05rem;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:"Press Start 2P",monospace;background:var(--gold);color:#26301c;
+  border:2px solid var(--line);width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+details[open] summary::before{content:"–"}
+details .body{padding:0 16px 16px;color:var(--muted)}
+details .body p{margin:0 0 8px}
+details code{background:var(--code);color:var(--code-ink);padding:1px 7px;direction:ltr;unicode-bidi:isolate;font-size:.92em}
+.fix{background:var(--chip);border:2px solid var(--line);padding:10px 14px;color:var(--ink);font-weight:700}
+
+/* copy box */
+.copybox{background:var(--code);color:var(--code-ink);border:3px solid var(--line);padding:16px;
+  direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:.95rem;white-space:pre-wrap;word-break:break-word}
+.copybtn{margin-top:12px;background:var(--gold);color:#26301c;border:3px solid var(--line);
+  font-weight:900;padding:10px 22px;box-shadow:4px 4px 0 var(--line)}
+.copybtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+/* ---------- donations coming soon ---------- */
+.donatebox{margin-top:44px;background:var(--card);border:4px solid var(--line);
+  box-shadow:var(--shadow);padding:22px 20px;text-align:center}
+.donatebox .rule{max-width:340px;margin:0 auto 18px}
+.donatebox h2{margin-bottom:8px}
+.donatebox p{color:var(--muted);max-width:38em;margin:0 auto}
+.donatebox p b{color:var(--ink)}
+.donateways{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.donateways span{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;
+  border:3px dashed var(--muted);background:var(--card2);color:var(--muted);font-weight:900;cursor:default}
+.donateways .soon{font-size:.78rem;background:var(--gold);color:#26301c;border:2px solid var(--line);
+  padding:1px 8px}
+.donatebox .small{font-size:.9rem;margin-top:14px}
+
+footer{margin-top:52px;color:var(--muted);font-size:.92rem;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="langbar" role="group" aria-label="Language / שפה / Idioma / Язык / اللغة">
+    <span class="langlabel" data-i18n="lang_label">🌐 שפה:</span>
+    <div class="langbtns" id="langBtns"></div>
+  </div>
+
+  <div class="sharebox">
+    <div class="txt">
+      <h2 data-i18n="share_h">עזר? שתף לחבר 👾</h2>
+      <p data-i18n="share_p">לחיצה אחת פותחת את אפליקציות השיתוף של הטלפון, כמו ביוטיוב. נשלחות רשימת המודים וההגדרות — ואם תבחר למטה בלי שיידרים / עם E-LITE ומחשב / טלפון, השיתוף יתעדכן לפי הבחירה שלך.</p>
+    </div>
+    <div class="sharebtns">
+      <button type="button" class="main" id="shareBtn" data-i18n="share_btn">📤 שתף לחבר</button>
+      <button type="button" id="shareWa">💬 WhatsApp</button>
+      <button type="button" id="shareTg">✈️ Telegram</button>
+      <button type="button" id="shareMail" data-i18n="share_email">✉️ אימייל</button>
+      <button type="button" id="shareCopy" data-i18n="share_copy">📋 העתק</button>
+    </div>
+    <div class="sharemsg" id="shareMsg" role="status" aria-live="polite"></div>
+  </div>
+
+  <header class="hero">
+    <div>
+      <div class="pixel" style="font-size:.72rem;color:var(--grass-d)">MINECRAFT FPS HELPER</div>
+      <h1 data-i18n-html="hero_h">יותר <span class="pixel" style="font-size:.82em">FPS</span>,<br>פחות לאגים.<br><span class="hl">עם או בלי שיידרים.</span></h1>
+      <p class="lede" data-i18n="lede">רשימה אחת ברורה: אילו מודים להוריד בלי שיידרים בשביל מקסימום FPS, אילו מודים צריך בשביל E-LITE, אילו הגדרות לשים — ומה לא להוריד בשום אופן.</p>
+      <div class="quick">
+        <a class="main" href="#mods" data-i18n="quick_mods">לרשימת המודים ↓</a>
+        <a href="#settings" data-i18n="quick_settings">להגדרות</a>
+        <a href="#fix" data-i18n="quick_fix">יש בעיה? לתיקונים</a>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="ground"></div>
+      <div class="block b1"></div><div class="block b2"></div><div class="block b3"></div>
+      <div class="tree"></div>
+      <div class="fps-tag pixel" id="fpsTag">FPS: MAX</div>
+    </div>
+  </header>
+
+  <div class="switchbar" role="group" id="switchbar" aria-label="בחירת מצב">
+    <p data-i18n="switch_q">קודם כול — איך אתה משחק?</p>
+    <div class="seg">
+      <button type="button" id="btnNoShader" aria-pressed="true" data-i18n-html="btn_noshader">🚫 בלי שיידרים<small>מקסימום FPS, מראה רגיל של המשחק</small></button>
+      <button type="button" id="btnShader" aria-pressed="false" data-i18n-html="btn_shader">✨ עם E-LITE<small>שיידר קל ויפה, עדיין FPS טוב</small></button>
+    </div>
+    <div class="devrow">
+      <span data-i18n="device_q">על מה אתה משחק?</span>
+      <button type="button" id="btnPc" aria-pressed="true" data-i18n="btn_pc">💻 מחשב</button>
+      <button type="button" id="btnPhone" aria-pressed="false" data-i18n="btn_phone">📱 טלפון</button>
+    </div>
+  </div>
+
+  <!-- MODS -->
+  <section id="mods">
+    <div class="rule"></div>
+    <h2 id="modsTitle">המודים שצריך — בלי שיידרים</h2>
+    <p class="sub" data-i18n-html="mods_sub">כולם ל־<b>Fabric</b>, כולם חינמיים, וכולם מורידים רק מ־<b>Modrinth</b> (הכפתורים כאן מובילים לשם). חשוב: כל מוד חייב להיות בדיוק לגרסת המיינקראפט שלך ול־Fabric. אם למוד מסוים אין גרסה לגרסה שלך — פשוט מדלגים עליו, לא שמים גרסה ישנה בכוח.</p>
+    <div class="mods" id="modGrid"></div>
+    <div class="note">
+      <p data-i18n-html="golden"><b>כלל הזהב:</b> מוסיפים מודים אחד־אחד ובודקים שהמשחק נפתח. אם הוספת חמישה בבת אחת והמשחק קרס — לא תדע מי מהם אשם.</p>
+      <p id="shaderNote" class="hidden" data-i18n-html="shader_note"><b>שים לב להבדל:</b> מודים (קבצי <code dir="ltr">.jar</code>) הולכים לתיקיית <b dir="ltr">mods</b>. השיידר E-LITE הוא קובץ <code dir="ltr">.zip</code> והולך לתיקיית <b dir="ltr">shaderpacks</b> — לא פותחים אותו!</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings">
+    <div class="rule"></div>
+    <h2 id="settingsTitle">ההגדרות למקסימום FPS</h2>
+    <p class="sub" data-i18n-html="settings_sub">בתוך המשחק: <b>Options ← Video Settings</b>. מתחילים מהערכים כאן, ואם עדיין לא חלק — מורידים Render Distance בעוד 2. אם חלק מאוד — אפשר להעלות בחזרה.</p>
+    <div class="settings" id="settingsBox"></div>
+    <div class="note">
+      <p data-i18n-html="fps_note"><b>איך בודקים FPS נכון:</b> עומדים באותו מקום בדיוק, מחכים כמה שניות שהצ׳אנקים ייטענו, ורק אז מסתכלים על המספר. בזמן שרצים למקום חדש ה־FPS תמיד נופל — זה לא מדד הוגן. משנים הגדרה אחת בכל פעם ובודקים שוב באותו מקום.</p>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="rule"></div>
+    <h2 data-i18n="install_h">איך מתקינים, צעד אחרי צעד</h2>
+    <p class="sub" data-i18n="install_sub">אותו סדר עובד בשני המצבים. במצב E-LITE יש שני צעדים נוספים בסוף.</p>
+    <div class="steps">
+      <div class="step"><div>
+        <h3 data-i18n="s1h">מתקינים Fabric לגרסה שלך</h3>
+        <p data-i18n="s1p">בלאנצ׳ר בוחרים פרופיל Fabric לאותה גרסת מיינקראפט שאתה משחק בה, ופותחים את המשחק פעם אחת כדי שייווצרו התיקיות.</p>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n="s2h">מורידים את המודים מהרשימה למעלה</h3>
+        <p data-i18n-html="s2p">בכל עמוד ב־Modrinth בוחרים את גרסת המיינקראפט שלך ואת <b>Fabric</b>, ומורידים את קובץ ה־<code>.jar</code>. לא פותחים אותו ולא משנים לו שם.</p>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n-html="s3h">שמים את קבצי ה־jar בתיקיית mods</h3>
+        <p data-i18n-html="s3p">כל קבצי ה־<code>.jar</code> נכנסים לתיקייה <code>mods</code> של הפרופיל. אם יש שם גרסה ישנה של אותו מוד — מוחקים אותה, שלא יהיו שניים.</p>
+      </div></div>
+      <div class="step shader-only hidden"><div>
+        <h3 data-i18n-html="s4h">שמים את E-LITE בתיקיית shaderpacks</h3>
+        <p data-i18n-html="s4p">הקובץ של E-LITE הוא <code>.zip</code> — שמים אותו כמו שהוא בתיקייה <code>shaderpacks</code>. <b>לא</b> מחלצים אותו ולא שמים אותו ב־mods.</p>
+      </div></div>
+      <div class="step shader-only hidden"><div>
+        <h3 data-i18n="s5h">מפעילים את השיידר במשחק</h3>
+        <p data-i18n-html="s5p"><b>Options ← Video Settings ← Shader Packs</b>, בוחרים את E-LITE, ואז נכנסים להגדרות השיידר ובוחרים פרופיל <b dir="ltr">Very Low</b>.</p>
+      </div></div>
+      <div class="step"><div>
+        <h3 data-i18n="s6h">בודקים ומכווננים</h3>
+        <p data-i18n="s6p">נכנסים לעולם, עומדים במקום אחד, מחכים שהצ׳אנקים ייטענו ובודקים FPS. לא חלק? מורידים Render Distance ב־2 ובודקים שוב באותו מקום.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- DO / DONT -->
+  <section id="dont">
+    <div class="rule"></div>
+    <h2 data-i18n="dont_h">מה כדאי — ומה לא להוריד</h2>
+    <p class="sub" data-i18n="dont_sub">חצי מהבעיות עם מודים מגיעות מהורדות מיותרות או מאתרים מפוקפקים.</p>
+    <div class="twocol">
+      <div class="panel good">
+        <h3 data-i18n="good_h">✅ כדאי</h3>
+        <ul>
+          <li data-i18n-html="g1">להוריד רק מ־<b>Modrinth</b> או <b>CurseForge</b> — העמודים הרשמיים של כל מוד.</li>
+          <li data-i18n="g2">לבדוק שכל מוד מתאים בדיוק לגרסת המיינקראפט ול־Fabric.</li>
+          <li data-i18n="g3">להוסיף מוד אחד, לפתוח את המשחק, ורק אז להוסיף את הבא.</li>
+          <li data-i18n-html="g4">לעדכן את Sodium ו־Iris <b>יחד</b> — הם עובדים כזוג.</li>
+          <li data-i18n="g5">לשמור גיבוי של העולם לפני שמשנים מודים.</li>
+          <li data-i18n="g6">לסגור אפליקציות ברקע כשהמכשיר מתחמם — חום מוריד FPS.</li>
+        </ul>
+      </div>
+      <div class="panel bad">
+        <h3 data-i18n="bad_h">⛔ לא להוריד / לא לעשות</h3>
+        <ul>
+          <li data-i18n-html="b1"><b>OptiFine יחד עם Sodium ו־Iris</b> — הם לא עובדים ביחד. בוחרים צד אחד: כאן זה Sodium + Iris.</li>
+          <li data-i18n="b2">מודים מאתרים אקראיים שמבטיחים "FPS x10" — חלקם עם וירוסים.</li>
+          <li data-i18n="b3">שתי גרסאות של אותו מוד באותה תיקייה.</li>
+          <li data-i18n="b4">שיידרים כבדים (BSL, Complementary על High וכדומה) על מכשיר חלש — E-LITE ו־MakeUp נבנו בדיוק בשביל זה.</li>
+          <li data-i18n="b5">ריסורס־פקים ברזולוציה גבוהה (128x ומעלה) אם ה־FPS חשוב.</li>
+          <li data-i18n="b6">עשרות מודים "לשיפור ביצועים" בבת אחת — הרשימה כאן מספיקה.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TROUBLESHOOT -->
+  <section id="fix">
+    <div class="rule"></div>
+    <h2 data-i18n="fix_h">משהו לא עובד? תיקונים מהירים</h2>
+    <p class="sub" data-i18n="fix_sub">הבעיות הכי נפוצות עם שיידרים קלים ומודי ביצועים, והפתרון לכל אחת.</p>
+
+    <details>
+      <summary data-i18n="f1q">ריבוע שחור סביב השמש או הירח ב־E-LITE</summary>
+      <div class="body" data-i18n-html="f1body">
+        <p>זו בעיה מוכרת ב־E-LITE וב־MakeUp על חלק מהמכשירים. לא צריך להחליף שיידר.</p>
+        <p class="fix">התיקון: בהגדרות השיידר מורידים את <code>Sun/Moon power</code> מ־<code>1.0</code> ל־<code>0.5</code>. הריבוע השחור נעלם והשמש נראית רגיל, עם זוהר רך.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="f2q">השיידר נראה כמעט כמו המשחק הרגיל</summary>
+      <div class="body" data-i18n-html="f2body">
+        <p>כנראה שהשיידר נכנס למצב <b>fallback</b> — הוא נטען אבל האפקטים כבויים, למשל כי הפרופיל נמוך מדי או כי חסר משהו בהתקנה. זה קורה גם לשיידרים אחרים, כמו Complementary Reimagined על מכשירים חלשים.</p>
+        <p class="fix">התיקון: בודקים ש־Iris ו־Sodium מעודכנים לאותה גרסה, מעלים פרופיל אחד למעלה (למשל מ־Very Low ל־Low), ובודקים שהשיידר באמת נבחר בתפריט Shader Packs ולא על Off.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="f3q">ה־FPS נמוך עם שיידר, במיוחד ליד מים או מבנים גדולים</summary>
+      <div class="body" data-i18n-html="f3body">
+        <p>מים, זכוכית והרבה בלוקים מסביב הם הדברים הכי כבדים לשיידר. קודם בודקים נכון: עומדים במקום אחד ומחכים שהצ׳אנקים ייטענו.</p>
+        <p class="fix">התיקון, לפי הסדר: מורידים Render Distance ב־2 ← מכבים Waving plants בהגדרות השיידר ← יורדים לפרופיל Shadowless Low ב־MakeUp או Very Low ב־E-LITE ← סוגרים אפליקציות ברקע אם המכשיר חם.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="f4q">המשחק קורס אחרי שהוספתי מוד</summary>
+      <div class="body" data-i18n-html="f4body">
+        <p>כמעט תמיד זו גרסה לא מתאימה: מוד לגרסת מיינקראפט אחרת, או מוד ל־Forge/NeoForge בתוך פרופיל Fabric.</p>
+        <p class="fix">התיקון: מוציאים את המוד האחרון שהוספת מתיקיית <code>mods</code>, פותחים את המשחק, ומורידים מחדש את הגרסה המדויקת לגרסה שלך ול־Fabric. אם עדיין קורס — מוציאים מודים אחד־אחד עד שהמשחק נפתח.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="f5q">השיידר לא מופיע ברשימה במשחק</summary>
+      <div class="body" data-i18n-html="f5body">
+        <p>שלוש סיבות נפוצות: הקובץ חולץ מה־zip, הוא נמצא בתיקיית mods במקום shaderpacks, או ש־Iris לא מותקן.</p>
+        <p class="fix">התיקון: קובץ ה־<code>.zip</code> של E-LITE צריך להיות כמו שהוא בתוך <code>shaderpacks</code>, ו־Iris + Sodium צריכים להיות בתוך <code>mods</code>. אז בוחרים אותו ב־Options ← Video Settings ← Shader Packs.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="f6q">איזה שיידר קל הכי כדאי למכשיר חלש?</summary>
+      <div class="body" data-i18n-html="f6body">
+        <p>שתי אפשרויות טובות: <b>E-LITE</b> בפרופיל <code>Very Low</code> — יפה יותר, עם סימון לבן לבלוק שמסתכלים עליו; או <b>MakeUp - Ultra Fast</b> בפרופיל <code>Shadowless Low</code> עם <code>Waving plants</code> כבוי — הכי קל שיש.</p>
+        <p class="fix">מתחילים עם E-LITE Very Low. אם עדיין לא חלק — עוברים ל־MakeUp Shadowless Low.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- COPY LIST -->
+  <section id="copy">
+    <div class="rule"></div>
+    <h2 data-i18n="copy_h">הרשימה להעתקה</h2>
+    <p class="sub" data-i18n="copy_sub">כדי לשלוח לחבר או לשמור בצד. הרשימה מתעדכנת לפי המצב שבחרת למעלה.</p>
+    <div class="copybox" id="copyBox" dir="ltr"></div>
+    <button type="button" class="copybtn" id="copyBtn" data-i18n="copy_btn">📋 העתק את הרשימה</button>
+    <span id="copyMsg" role="status" style="font-weight:700;margin-inline-start:10px"></span>
+  </section>
+
+  <!-- DONATIONS COMING SOON -->
+  <section class="donatebox" id="donateBox" aria-label="תרומות בקרוב">
+    <div class="rule"></div>
+    <h2 data-i18n="donate_h">תרומות בקרוב 💛</h2>
+    <p data-i18n-html="donate_p">האתר חינמי לגמרי ויישאר חינמי. אם הוא עזר לך ו<b>רק אם תרצה</b>, בקרוב אפשר יהיה לתרום כאן כדי לתמוך — אין שום חובה.</p>
+    <div class="donateways">
+      <span aria-disabled="true">💙 PayPal: <span class="soon" data-i18n="soon">בקרוב</span></span>
+      <span aria-disabled="true">📱 Bit: <span class="soon" data-i18n="soon">בקרוב</span></span>
+      <span aria-disabled="true">💳 <span data-i18n="credit_card">כרטיס אשראי</span>: <span class="soon" data-i18n="soon">בקרוב</span></span>
+    </div>
+    <p class="small" data-i18n="donate_small">כפתורי התרומה יופעלו כאן ברגע שיהיה קישור מוכן. בינתיים, שיתוף לחבר עוזר לא פחות 🙂</p>
+  </section>
+
+  <footer>
+    <p data-i18n="footer">מדריך לא רשמי. Minecraft הוא סימן מסחרי של Mojang. כל המודים והשיידרים שייכים ליוצרים שלהם ומורידים מהעמודים הרשמיים שלהם ב־Modrinth.</p>
+  </footer>
+</div>
+
+<script>
+var LANGS = [
+  {code:"he", name:"עברית", dir:"rtl"},
+  {code:"en", name:"English", dir:"ltr"},
+  {code:"es", name:"Español", dir:"ltr"},
+  {code:"pt", name:"Português", dir:"ltr"},
+  {code:"ru", name:"Русский", dir:"ltr"},
+  {code:"ar", name:"العربية", dir:"rtl"},
+  {code:"fr", name:"Français", dir:"ltr"},
+  {code:"de", name:"Deutsch", dir:"ltr"}
+];
+var I18N = {
+he:{ui:{
+meta_title:"Minecraft FPS Helper — מודים ו־FPS למיינקראפט",
+meta_desc:"Minecraft FPS Helper — אילו מודי FPS להוריד למיינקראפט בלי שיידרים או עם E-LITE, אילו הגדרות לשים במחשב ובטלפון, ותיקונים לבעיות נפוצות.",
+lang_label:"🌐 שפה:",
+share_h:"עזר? שתף לחבר 👾",
+share_p:"לחיצה אחת פותחת את אפליקציות השיתוף של הטלפון, כמו ביוטיוב. נשלחות רשימת המודים וההגדרות — ואם תבחר למטה בלי שיידרים / עם E-LITE ומחשב / טלפון, השיתוף יתעדכן לפי הבחירה שלך.",
+share_btn:"📤 שתף לחבר",share_email:"✉️ אימייל",share_copy:"📋 העתק",
+hero_h:"יותר <span class=pixel style=font-size:.82em>FPS</span>,<br>פחות לאגים.<br><span class=hl>עם או בלי שיידרים.</span>",
+lede:"רשימה אחת ברורה: אילו מודים להוריד בלי שיידרים בשביל מקסימום FPS, אילו מודים צריך בשביל E-LITE, אילו הגדרות לשים — ומה לא להוריד בשום אופן.",
+quick_mods:"לרשימת המודים ↓",quick_settings:"להגדרות",quick_fix:"יש בעיה? לתיקונים",
+switch_q:"קודם כול — איך אתה משחק?",
+btn_noshader:"🚫 בלי שיידרים<small>מקסימום FPS, מראה רגיל של המשחק</small>",
+btn_shader:"✨ עם E-LITE<small>שיידר קל ויפה, עדיין FPS טוב</small>",
+device_q:"על מה אתה משחק?",btn_pc:"💻 מחשב",btn_phone:"📱 טלפון",
+mods_title_ns:"המודים שצריך — בלי שיידרים",mods_title_sh:"המודים שצריך — עם E-LITE",
+mods_sub:"כולם ל־<b>Fabric</b>, כולם חינמיים, וכולם מורידים רק מ־<b>Modrinth</b> (הכפתורים כאן מובילים לשם). חשוב: כל מוד חייב להיות בדיוק לגרסת המיינקראפט שלך ול־Fabric. אם למוד מסוים אין גרסה לגרסה שלך — פשוט מדלגים עליו, לא שמים גרסה ישנה בכוח.",
+golden:"<b>כלל הזהב:</b> מוסיפים מודים אחד־אחד ובודקים שהמשחק נפתח. אם הוספת חמישה בבת אחת והמשחק קרס — לא תדע מי מהם אשם.",
+shader_note:"<b>שים לב להבדל:</b> מודים (קבצי <code dir=ltr>.jar</code>) הולכים לתיקיית <b dir=ltr>mods</b>. השיידר E-LITE הוא קובץ <code dir=ltr>.zip</code> והולך לתיקיית <b dir=ltr>shaderpacks</b> — לא פותחים אותו!",
+settings_title_ns:"ההגדרות למקסימום FPS",settings_title_sh:"הגדרות E-LITE ל־FPS טוב",
+settings_sub:"בתוך המשחק: <b>Options ← Video Settings</b>. מתחילים מהערכים כאן, ואם עדיין לא חלק — מורידים Render Distance בעוד 2. אם חלק מאוד — אפשר להעלות בחזרה.",
+fps_note:"<b>איך בודקים FPS נכון:</b> עומדים באותו מקום בדיוק, מחכים כמה שניות שהצ׳אנקים ייטענו, ורק אז מסתכלים על המספר. בזמן שרצים למקום חדש ה־FPS תמיד נופל — זה לא מדד הוגן. משנים הגדרה אחת בכל פעם ובודקים שוב באותו מקום.",
+install_h:"איך מתקינים, צעד אחרי צעד",install_sub:"אותו סדר עובד בשני המצבים. במצב E-LITE יש שני צעדים נוספים בסוף.",
+s1h:"מתקינים Fabric לגרסה שלך",s1p:"בלאנצ׳ר בוחרים פרופיל Fabric לאותה גרסת מיינקראפט שאתה משחק בה, ופותחים את המשחק פעם אחת כדי שייווצרו התיקיות.",
+s2h:"מורידים את המודים מהרשימה למעלה",s2p:"בכל עמוד ב־Modrinth בוחרים את גרסת המיינקראפט שלך ואת <b>Fabric</b>, ומורידים את קובץ ה־<code>.jar</code>. לא פותחים אותו ולא משנים לו שם.",
+s3h:"שמים את קבצי ה־jar בתיקיית mods",s3p:"כל קבצי ה־<code>.jar</code> נכנסים לתיקייה <code>mods</code> של הפרופיל. אם יש שם גרסה ישנה של אותו מוד — מוחקים אותה, שלא יהיו שניים.",
+s4h:"שמים את E-LITE בתיקיית shaderpacks",s4p:"הקובץ של E-LITE הוא <code>.zip</code> — שמים אותו כמו שהוא בתיקייה <code>shaderpacks</code>. <b>לא</b> מחלצים אותו ולא שמים אותו ב־mods.",
+s5h:"מפעילים את השיידר במשחק",s5p:"<b>Options ← Video Settings ← Shader Packs</b>, בוחרים את E-LITE, ואז נכנסים להגדרות השיידר ובוחרים פרופיל <b dir=ltr>Very Low</b>.",
+s6h:"בודקים ומכווננים",s6p:"נכנסים לעולם, עומדים במקום אחד, מחכים שהצ׳אנקים ייטענו ובודקים FPS. לא חלק? מורידים Render Distance ב־2 ובודקים שוב באותו מקום.",
+dont_h:"מה כדאי — ומה לא להוריד",dont_sub:"חצי מהבעיות עם מודים מגיעות מהורדות מיותרות או מאתרים מפוקפקים.",
+good_h:"✅ כדאי",
+g1:"להוריד רק מ־<b>Modrinth</b> או <b>CurseForge</b> — העמודים הרשמיים של כל מוד.",
+g2:"לבדוק שכל מוד מתאים בדיוק לגרסת המיינקראפט ול־Fabric.",
+g3:"להוסיף מוד אחד, לפתוח את המשחק, ורק אז להוסיף את הבא.",
+g4:"לעדכן את Sodium ו־Iris <b>יחד</b> — הם עובדים כזוג.",
+g5:"לשמור גיבוי של העולם לפני שמשנים מודים.",
+g6:"לסגור אפליקציות ברקע כשהמכשיר מתחמם — חום מוריד FPS.",
+bad_h:"⛔ לא להוריד / לא לעשות",
+b1:"<b>OptiFine יחד עם Sodium ו־Iris</b> — הם לא עובדים ביחד. בוחרים צד אחד: כאן זה Sodium + Iris.",
+b2:"מודים מאתרים אקראיים שמבטיחים „FPS x10” — חלקם עם וירוסים.",
+b3:"שתי גרסאות של אותו מוד באותה תיקייה.",
+b4:"שיידרים כבדים (BSL, Complementary על High וכדומה) על מכשיר חלש — E-LITE ו־MakeUp נבנו בדיוק בשביל זה.",
+b5:"ריסורס־פקים ברזולוציה גבוהה (128x ומעלה) אם ה־FPS חשוב.",
+b6:"עשרות מודים „לשיפור ביצועים” בבת אחת — הרשימה כאן מספיקה.",
+fix_h:"משהו לא עובד? תיקונים מהירים",fix_sub:"הבעיות הכי נפוצות עם שיידרים קלים ומודי ביצועים, והפתרון לכל אחת.",
+f1q:"ריבוע שחור סביב השמש או הירח ב־E-LITE",
+f1body:"<p>זו בעיה מוכרת ב־E-LITE וב־MakeUp על חלק מהמכשירים. לא צריך להחליף שיידר.</p><p class=fix>התיקון: בהגדרות השיידר מורידים את <code>Sun/Moon power</code> מ־<code>1.0</code> ל־<code>0.5</code>. הריבוע השחור נעלם והשמש נראית רגיל, עם זוהר רך.</p>",
+f2q:"השיידר נראה כמעט כמו המשחק הרגיל",
+f2body:"<p>כנראה שהשיידר נכנס למצב <b>fallback</b> — הוא נטען אבל האפקטים כבויים, למשל כי הפרופיל נמוך מדי או כי חסר משהו בהתקנה. זה קורה גם לשיידרים אחרים, כמו Complementary Reimagined על מכשירים חלשים.</p><p class=fix>התיקון: בודקים ש־Iris ו־Sodium מעודכנים לאותה גרסה, מעלים פרופיל אחד למעלה (למשל מ־Very Low ל־Low), ובודקים שהשיידר באמת נבחר בתפריט Shader Packs ולא על Off.</p>",
+f3q:"ה־FPS נמוך עם שיידר, במיוחד ליד מים או מבנים גדולים",
+f3body:"<p>מים, זכוכית והרבה בלוקים מסביב הם הדברים הכי כבדים לשיידר. קודם בודקים נכון: עומדים במקום אחד ומחכים שהצ׳אנקים ייטענו.</p><p class=fix>התיקון, לפי הסדר: מורידים Render Distance ב־2 ← מכבים Waving plants בהגדרות השיידר ← יורדים לפרופיל Shadowless Low ב־MakeUp או Very Low ב־E-LITE ← סוגרים אפליקציות ברקע אם המכשיר חם.</p>",
+f4q:"המשחק קורס אחרי שהוספתי מוד",
+f4body:"<p>כמעט תמיד זו גרסה לא מתאימה: מוד לגרסת מיינקראפט אחרת, או מוד ל־Forge/NeoForge בתוך פרופיל Fabric.</p><p class=fix>התיקון: מוציאים את המוד האחרון שהוספת מתיקיית <code>mods</code>, פותחים את המשחק, ומורידים מחדש את הגרסה המדויקת לגרסה שלך ול־Fabric. אם עדיין קורס — מוציאים מודים אחד־אחד עד שהמשחק נפתח.</p>",
+f5q:"השיידר לא מופיע ברשימה במשחק",
+f5body:"<p>שלוש סיבות נפוצות: הקובץ חולץ מה־zip, הוא נמצא בתיקיית mods במקום shaderpacks, או ש־Iris לא מותקן.</p><p class=fix>התיקון: קובץ ה־<code>.zip</code> של E-LITE צריך להיות כמו שהוא בתוך <code>shaderpacks</code>, ו־Iris + Sodium צריכים להיות בתוך <code>mods</code>. אז בוחרים אותו ב־Options ← Video Settings ← Shader Packs.</p>",
+f6q:"איזה שיידר קל הכי כדאי למכשיר חלש?",
+f6body:"<p>שתי אפשרויות טובות: <b>E-LITE</b> בפרופיל <code>Very Low</code> — יפה יותר, עם סימון לבן לבלוק שמסתכלים עליו; או <b>MakeUp - Ultra Fast</b> בפרופיל <code>Shadowless Low</code> עם <code>Waving plants</code> כבוי — הכי קל שיש.</p><p class=fix>מתחילים עם E-LITE Very Low. אם עדיין לא חלק — עוברים ל־MakeUp Shadowless Low.</p>",
+copy_h:"הרשימה להעתקה",copy_sub:"כדי לשלוח לחבר או לשמור בצד. הרשימה מתעדכנת לפי המצב שבחרת למעלה.",
+copy_btn:"📋 העתק את הרשימה",copied:"הועתק! ✅",copy_manual:"לא הצליח להעתיק — סמן את הטקסט ידנית",
+donate_h:"תרומות בקרוב 💛",
+donate_p:"האתר חינמי לגמרי ויישאר חינמי. אם הוא עזר לך ו<b>רק אם תרצה</b>, בקרוב אפשר יהיה לתרום כאן כדי לתמוך — אין שום חובה.",
+soon:"בקרוב",credit_card:"כרטיס אשראי",
+donate_small:"כפתורי התרומה יופעלו כאן ברגע שיהיה קישור מוכן. בינתיים, שיתוף לחבר עוזר לא פחות 🙂",
+footer:"מדריך לא רשמי. Minecraft הוא סימן מסחרי של Mojang. כל המודים והשיידרים שייכים ליוצרים שלהם ומורידים מהעמודים הרשמיים שלהם ב־Modrinth.",
+tag_must:"חובה",tag_rec:"מומלץ",tag_opt:"אופציונלי",tag_must_shader:"חובה לשיידרים",tag_shader:"השיידר עצמו",tag_alt:"חלופה קלה יותר",
+where:"נכנס לתיקיית {folder}",dl:"⬇ הורדה מהעמוד הרשמי",
+name_bg:"אפליקציות ברקע",val_close:"לסגור",val_sunmoon:"0.5 (אם יש ריבוע שחור)",val_off_if:"Off (אם לא חלק)",
+list_title_ns:"Minecraft FPS mods, no shaders (Fabric)",list_title_sh:"Minecraft FPS mods + E-LITE (Fabric)",
+list_download:"Download only from Modrinth, exact version + Fabric:",list_settings:"Settings ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Phone",list_black:"Black square around sun/moon? Set Sun/Moon power to 0.5",
+share_intro:"עזר לי אז משתף 🙂\nMinecraft FPS Helper — מדריך מודי FPS למיינקראפט, {mode}, {device}:\n\n",
+mode_ns:"בלי שיידרים",mode_sh:"עם E-LITE",dev_pc:"למחשב",dev_phone:"לטלפון",
+copied_share:"הועתק! עכשיו אפשר להדביק בכל אפליקציה ✅",copy_fail:"לא הצליח להעתיק — נסה את כפתור השיתוף",sent:"נשלח! 🎉"
+},why:{
+graphics_fast:"ההגדרה הכי משפיעה אחרי Render Distance. עלים ומים פשוטים יותר.",
+rd_ns_pc:"מתחילים ב־8. חלק? מעלים. לא חלק? יורדים ל־6.",
+sim_pc:"כמה רחוק המשחק מחשב מובים וחוות. נמוך = פחות עומס.",
+clouds_fast:"עננים יפים עולים FPS. Off הכי מהיר.",
+particles_dec:"פחות חלקיקים בגשם, בפיצוצים ובחוות.",
+entity_pc:"מובים רחוקים לא מרונדרים. עוזר בחוות ובכפרים.",
+smooth:"תאורה רכה עולה ביצועים על מכשיר חלש.",
+biome_pc:"0 הכי מהיר, אבל מעברי צבע חדים בין ביומים.",
+vsync:"כבוי = FPS לא מוגבל למסך. אם יש קריעות תמונה, מדליקים.",
+maxfps:"לבדיקת FPS. למשחק ארוך אפשר להגביל לקצב המסך נגד חום.",
+graphics_phone:"חובה בטלפון. Fancy כבד מדי לרוב המכשירים.",
+rd_ns_phone:"ההגדרה הכי חשובה בטלפון. מתחילים ב־6 ומעלים רק אם חלק.",
+sim_phone:"פחות חישובים = פחות חום ופחות לאג.",
+clouds_off:"חוסך FPS וסוללה.",
+particles_phone:"במיוחד חשוב ליד חוות ומים.",
+entity_phone:"פחות מובים מרונדרים מרחוק.",
+smooth_phone:"שיפור מורגש על GPU של טלפון.",
+biome0:"הכי מהיר.",
+maxfps_phone:"הגבלה מונעת חימום. טלפון חם מוריד FPS בעצמו.",
+bg_apps:"במיוחד כשהטלפון מתחמם — חום = פחות FPS.",
+profile_pc:"מתחילים כאן. חלק מאוד? עולים ל־Low.",
+rd_sh_pc:"עם שיידר יורדים 2 צ׳אנקים ממה שעבד בלי שיידר.",
+graphics_shader:"השיידר עושה את היופי, לא צריך Fancy.",
+clouds_shader:"לשיידר יש עננים משלו.",
+waving_pc:"צמחים מתנדנדים יפים אבל עולים FPS.",
+sunmoon:"התיקון לריבוע השחור סביב השמש והירח.",
+maxfps_shader:"אפשר להגביל לקצב המסך אם המחשב מתחמם.",
+profile_phone:"בטלפון לא עולים מעל זה בהתחלה.",
+rd_sh_phone:"עם שיידר בטלפון זה ההבדל בין חלק ללאגי.",
+particles_min:"חשוב ליד מים וחוות.",
+waving_phone:"חיסכון מורגש בטלפון.",
+maxfps60:"מונע חימום שמוריד FPS אחרי כמה דקות.",
+bg_apps_phone:"טלפון חם = FPS נופל. סוגרים הכול לפני משחק."
+},mods:{
+fabric:"הבסיס שמודים אחרים צריכים כדי לעבוד. בלי זה חלק מהמודים פשוט לא ייטענו.",
+sodium:"המוד הכי חשוב ל־FPS. מחליף את מנוע הרינדור של המשחק ונותן את השיפור הכי גדול, במיוחד על מכשיר חלש.",
+lithium:"מאיץ את לוגיקת המשחק: מובים, פיזיקה וטיקים של בלוקים. עוזר הכי הרבה בעולם יחיד ובחוות.",
+ferrite:"מוריד את צריכת הזיכרון (RAM) של המשחק. פחות תקיעות, במיוחד עם הרבה מודים.",
+entity:"לא מרנדר מובים וצ׳סטים שמסתתרים מאחורי קירות. שיפור גדול בחוות, במחסנים ובכפרים.",
+immediately:"מאיץ רינדור של טקסט, שלטים וממשק. מורגש במיוחד בלובי של שרתים ובמקומות עם הרבה שלטים.",
+moreculling:"עוד שכבת חיסכון ברינדור של בלוקים ועלי עצים. אם רואים גליצ׳ים ויזואליים — זה המוד הראשון שמוציאים.",
+dynamic:"מוריד צריכת משאבים כשהמשחק ברקע או ממוזער. לא מעלה FPS בזמן משחק, אבל חוסך סוללה וחום.",
+modmenu:"מציג רשימת מודים בתוך המשחק ונותן גישה להגדרות שלהם. לא משפר FPS, אבל מקל על כוונון.",
+iris:"המוד שמפעיל שיידרים מעל Sodium. בלי Iris אין שיידרים — ומעדכנים אותו תמיד יחד עם Sodium.",
+elite:"שיידר קל המבוסס על MakeUp - Ultra Fast, אבל יפה יותר. מתחילים בפרופיל Very Low. קובץ zip — לא מחלצים!",
+makeup:"אם E-LITE עדיין כבד: MakeUp בפרופיל Shadowless Low עם Waving plants כבוי הוא הכי קל שיש."
+}},
+en:{ui:{
+meta_title:"Minecraft FPS Helper — FPS mods & settings",
+meta_desc:"Minecraft FPS Helper — which FPS mods to download with no shaders or with E-LITE, which settings to use on PC and phone, and fixes for common problems.",
+lang_label:"🌐 Language:",
+share_h:"Helped? Share it with a friend 👾",
+share_p:"One tap opens your phone share apps, like on YouTube. It sends the mod list and settings — and if you pick no shaders / E-LITE and PC / phone below, the share updates to match your choice.",
+share_btn:"📤 Share with a friend",share_email:"✉️ Email",share_copy:"📋 Copy",
+hero_h:"More <span class=pixel style=font-size:.82em>FPS</span>,<br>less lag.<br><span class=hl>With or without shaders.</span>",
+lede:"One clear list: which mods to download with no shaders for max FPS, which mods you need for E-LITE, which settings to use — and what never to download.",
+quick_mods:"To the mod list ↓",quick_settings:"Settings",quick_fix:"Problem? Fixes",
+switch_q:"First — how do you play?",
+btn_noshader:"🚫 No shaders<small>Max FPS, normal game look</small>",
+btn_shader:"✨ With E-LITE<small>A light, pretty shader, still good FPS</small>",
+device_q:"What do you play on?",btn_pc:"💻 PC",btn_phone:"📱 Phone",
+mods_title_ns:"The mods you need — no shaders",mods_title_sh:"The mods you need — with E-LITE",
+mods_sub:"All for <b>Fabric</b>, all free, and only download them from <b>Modrinth</b> (the buttons here go there). Important: every mod must match your exact Minecraft version and Fabric. If a mod has no version for yours — just skip it, never force an old version.",
+golden:"<b>The golden rule:</b> add mods one at a time and check the game opens. If you add five at once and it crashes — you will not know which one is guilty.",
+shader_note:"<b>Notice the difference:</b> mods (<code dir=ltr>.jar</code> files) go in the <b dir=ltr>mods</b> folder. The E-LITE shader is a <code dir=ltr>.zip</code> file and goes in the <b dir=ltr>shaderpacks</b> folder — do not unzip it!",
+settings_title_ns:"Settings for max FPS",settings_title_sh:"E-LITE settings for good FPS",
+settings_sub:"In game: <b>Options → Video Settings</b>. Start with these values, and if it is still not smooth — lower Render Distance by 2. If it is very smooth — you can raise it back.",
+fps_note:"<b>How to check FPS properly:</b> stand in exactly the same spot, wait a few seconds for chunks to load, and only then look at the number. While running to a new place FPS always drops — that is not a fair test. Change one setting at a time and test again in the same spot.",
+install_h:"How to install, step by step",install_sub:"The same order works for both modes. E-LITE mode has two extra steps at the end.",
+s1h:"Install Fabric for your version",s1p:"In your launcher pick a Fabric profile for the same Minecraft version you play, and open the game once so the folders are created.",
+s2h:"Download the mods from the list above",s2p:"On each Modrinth page pick your Minecraft version and <b>Fabric</b>, and download the <code>.jar</code> file. Do not open it or rename it.",
+s3h:"Put the jar files in the mods folder",s3p:"All <code>.jar</code> files go into the profile <code>mods</code> folder. If an old version of the same mod is there — delete it, so there are not two.",
+s4h:"Put E-LITE in the shaderpacks folder",s4p:"The E-LITE file is a <code>.zip</code> — put it as-is in the <code>shaderpacks</code> folder. Do <b>not</b> unzip it and do not put it in mods.",
+s5h:"Turn the shader on in game",s5p:"<b>Options → Video Settings → Shader Packs</b>, pick E-LITE, then open the shader settings and choose the <b dir=ltr>Very Low</b> profile.",
+s6h:"Test and tune",s6p:"Enter a world, stand in one spot, wait for chunks to load and check FPS. Not smooth? Lower Render Distance by 2 and test again in the same spot.",
+dont_h:"What to do — and what not to download",dont_sub:"Half of all mod problems come from useless downloads or shady sites.",
+good_h:"✅ Do",
+g1:"Download only from <b>Modrinth</b> or <b>CurseForge</b> — the official page of each mod.",
+g2:"Check every mod matches your exact Minecraft version and Fabric.",
+g3:"Add one mod, open the game, and only then add the next.",
+g4:"Update Sodium and Iris <b>together</b> — they work as a pair.",
+g5:"Back up your world before changing mods.",
+g6:"Close background apps when the device heats up — heat lowers FPS.",
+bad_h:"⛔ Do not download / do not do",
+b1:"<b>OptiFine together with Sodium and Iris</b> — they do not work together. Pick one side: here it is Sodium + Iris.",
+b2:"Mods from random sites promising “FPS x10” — some carry viruses.",
+b3:"Two versions of the same mod in the same folder.",
+b4:"Heavy shaders (BSL, Complementary on High, etc.) on a weak device — E-LITE and MakeUp were made exactly for that.",
+b5:"High-resolution resource packs (128x and up) if FPS matters.",
+b6:"Dozens of “performance” mods at once — the list here is enough.",
+fix_h:"Something broken? Quick fixes",fix_sub:"The most common problems with light shaders and performance mods, and the fix for each.",
+f1q:"Black square around the sun or moon in E-LITE",
+f1body:"<p>This is a known issue in E-LITE and MakeUp on some devices. No need to switch shaders.</p><p class=fix>The fix: in the shader settings lower <code>Sun/Moon power</code> from <code>1.0</code> to <code>0.5</code>. The black square disappears and the sun looks normal, with a soft glow.</p>",
+f2q:"The shader looks almost like the normal game",
+f2body:"<p>The shader probably entered <b>fallback</b> mode — it loaded but the effects are off, for example because the profile is too low or something is missing. This happens with other shaders too, like Complementary Reimagined on weak devices.</p><p class=fix>The fix: check Iris and Sodium are updated together, raise the profile one step (for example Very Low to Low), and make sure the shader is really selected in Shader Packs and not set to Off.</p>",
+f3q:"Low FPS with a shader, especially near water or big builds",
+f3body:"<p>Water, glass and lots of blocks around are the heaviest things for a shader. First test properly: stand in one spot and wait for chunks to load.</p><p class=fix>The fix, in order: lower Render Distance by 2 → turn off Waving plants in the shader settings → drop to Shadowless Low in MakeUp or Very Low in E-LITE → close background apps if the device is hot.</p>",
+f4q:"The game crashes after I added a mod",
+f4body:"<p>Almost always a wrong version: a mod for a different Minecraft version, or a Forge/NeoForge mod inside a Fabric profile.</p><p class=fix>The fix: remove the last mod you added from the <code>mods</code> folder, open the game, and re-download the exact version for your game and Fabric. Still crashing? Remove mods one by one until the game opens.</p>",
+f5q:"The shader does not appear in the in-game list",
+f5body:"<p>Three common reasons: the file was unzipped, it is in the mods folder instead of shaderpacks, or Iris is not installed.</p><p class=fix>The fix: the E-LITE <code>.zip</code> file must sit as-is inside <code>shaderpacks</code>, and Iris + Sodium inside <code>mods</code>. Then pick it in Options → Video Settings → Shader Packs.</p>",
+f6q:"Which light shader is best for a weak device?",
+f6body:"<p>Two good options: <b>E-LITE</b> on the <code>Very Low</code> profile — prettier, with a white outline on the block you look at; or <b>MakeUp - Ultra Fast</b> on <code>Shadowless Low</code> with <code>Waving plants</code> off — the lightest there is.</p><p class=fix>Start with E-LITE Very Low. Still not smooth? Switch to MakeUp Shadowless Low.</p>",
+copy_h:"The list to copy",copy_sub:"To send to a friend or keep aside. The list updates with the mode you picked above.",
+copy_btn:"📋 Copy the list",copied:"Copied! ✅",copy_manual:"Copy failed — select the text manually",
+donate_h:"Donations coming soon 💛",
+donate_p:"This site is completely free and will stay free. If it helped you and <b>only if you want</b>, soon you will be able to donate here to support it — there is no obligation at all.",
+soon:"Coming soon",credit_card:"Credit card",
+donate_small:"The donation buttons will turn on here as soon as a link is ready. Meanwhile, sharing with a friend helps just as much 🙂",
+footer:"Unofficial guide. Minecraft is a trademark of Mojang. All mods and shaders belong to their creators and are downloaded from their official pages on Modrinth.",
+tag_must:"Must have",tag_rec:"Recommended",tag_opt:"Optional",tag_must_shader:"Must for shaders",tag_shader:"The shader itself",tag_alt:"Lighter alternative",
+where:"Goes in the {folder} folder",dl:"⬇ Download from the official page",
+name_bg:"Background apps",val_close:"Close them",val_sunmoon:"0.5 (if black square)",val_off_if:"Off (if not smooth)",
+list_title_ns:"Minecraft FPS mods, no shaders (Fabric)",list_title_sh:"Minecraft FPS mods + E-LITE (Fabric)",
+list_download:"Download only from Modrinth, exact version + Fabric:",list_settings:"Settings ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Phone",list_black:"Black square around sun/moon? Set Sun/Moon power to 0.5",
+share_intro:"This helped me, so I am sharing 🙂\nMinecraft FPS Helper — Minecraft FPS mod guide, {mode}, {device}:\n\n",
+mode_ns:"no shaders",mode_sh:"with E-LITE",dev_pc:"for PC",dev_phone:"for phone",
+copied_share:"Copied! Now you can paste it in any app ✅",copy_fail:"Copy failed — try the share button",sent:"Sent! 🎉"
+},why:{
+graphics_fast:"The biggest setting after Render Distance. Simpler leaves and water.",
+rd_ns_pc:"Start at 8. Smooth? Raise it. Not smooth? Drop to 6.",
+sim_pc:"How far the game simulates mobs and farms. Lower = less load.",
+clouds_fast:"Pretty clouds cost FPS. Off is fastest.",
+particles_dec:"Fewer particles in rain, explosions and farms.",
+entity_pc:"Far mobs are not rendered. Helps in farms and villages.",
+smooth:"Soft lighting costs performance on a weak device.",
+biome_pc:"0 is fastest, but biome color changes are sharp.",
+vsync:"Off = FPS not limited by the screen. If you see tearing, turn it on.",
+maxfps:"For testing FPS. For long sessions you can cap it to your screen rate against heat.",
+graphics_phone:"A must on phone. Fancy is too heavy for most devices.",
+rd_ns_phone:"The most important phone setting. Start at 6, raise only if smooth.",
+sim_phone:"Fewer calculations = less heat and less lag.",
+clouds_off:"Saves FPS and battery.",
+particles_phone:"Especially important near farms and water.",
+entity_phone:"Fewer mobs rendered from far away.",
+smooth_phone:"A noticeable gain on a phone GPU.",
+biome0:"The fastest.",
+maxfps_phone:"A cap prevents heating. A hot phone lowers FPS by itself.",
+bg_apps:"Especially when the phone heats up — heat = less FPS.",
+profile_pc:"Start here. Very smooth? Go up to Low.",
+rd_sh_pc:"With a shader, go 2 chunks below what worked without one.",
+graphics_shader:"The shader makes it pretty, no need for Fancy.",
+clouds_shader:"The shader has its own clouds.",
+waving_pc:"Waving plants are pretty but cost FPS.",
+sunmoon:"The fix for the black square around the sun and moon.",
+maxfps_shader:"You can cap it to your screen rate if the PC heats up.",
+profile_phone:"On phone, do not go above this at first.",
+rd_sh_phone:"With a shader on phone this is the difference between smooth and laggy.",
+particles_min:"Important near water and farms.",
+waving_phone:"A noticeable saving on phone.",
+maxfps60:"Prevents heating that drops FPS after a few minutes.",
+bg_apps_phone:"Hot phone = FPS drops. Close everything before playing."
+},mods:{
+fabric:"The base other mods need to work. Without it, some mods simply will not load.",
+sodium:"The most important FPS mod. Replaces the game rendering engine and gives the biggest boost, especially on a weak device.",
+lithium:"Speeds up game logic: mobs, physics and block ticks. Helps most in singleplayer and farms.",
+ferrite:"Lowers the game memory (RAM) use. Fewer stutters, especially with many mods.",
+entity:"Does not render mobs and chests hidden behind walls. A big gain in farms, storage rooms and villages.",
+immediately:"Speeds up rendering of text, signs and UI. Noticeable in server lobbies and places with many signs.",
+moreculling:"Another layer of savings in block and leaf rendering. If you see visual glitches — this is the first mod to remove.",
+dynamic:"Lowers resource use when the game is in the background or minimized. Does not raise FPS while playing, but saves battery and heat.",
+modmenu:"Shows the mod list in game and gives access to their settings. Does not improve FPS, but makes tuning easier.",
+iris:"The mod that runs shaders on top of Sodium. No Iris, no shaders — and always update it together with Sodium.",
+elite:"A light shader based on MakeUp - Ultra Fast, but prettier. Start on the Very Low profile. Zip file — do not unzip!",
+makeup:"If E-LITE is still heavy: MakeUp on Shadowless Low with Waving plants off is the lightest there is."
+}},
+es:{ui:{
+meta_title:"Minecraft FPS Helper — mods y ajustes de FPS",
+meta_desc:"Minecraft FPS Helper — qué mods de FPS descargar sin shaders o con E-LITE, qué ajustes usar en PC y móvil, y soluciones a problemas comunes.",
+lang_label:"🌐 Idioma:",
+share_h:"¿Te ayudó? Compártelo con un amigo 👾",
+share_p:"Un toque abre las apps para compartir de tu móvil, como en YouTube. Envía la lista de mods y los ajustes — y si abajo eliges sin shaders / con E-LITE y PC / móvil, el mensaje se actualiza según tu elección.",
+share_btn:"📤 Compartir con un amigo",share_email:"✉️ Correo",share_copy:"📋 Copiar",
+hero_h:"Más <span class=pixel style=font-size:.82em>FPS</span>,<br>menos lag.<br><span class=hl>Con o sin shaders.</span>",
+lede:"Una lista clara: qué mods descargar sin shaders para el máximo FPS, qué mods necesitas para E-LITE, qué ajustes poner — y qué no descargar nunca.",
+quick_mods:"A la lista de mods ↓",quick_settings:"Ajustes",quick_fix:"¿Problema? Soluciones",
+switch_q:"Primero — ¿cómo juegas?",
+btn_noshader:"🚫 Sin shaders<small>Máximo FPS, aspecto normal del juego</small>",
+btn_shader:"✨ Con E-LITE<small>Un shader ligero y bonito, con buen FPS</small>",
+device_q:"¿En qué juegas?",btn_pc:"💻 PC",btn_phone:"📱 Móvil",
+mods_title_ns:"Los mods que necesitas — sin shaders",mods_title_sh:"Los mods que necesitas — con E-LITE",
+mods_sub:"Todos para <b>Fabric</b>, todos gratis, y descárgalos solo de <b>Modrinth</b> (los botones de aquí llevan allí). Importante: cada mod debe ser exactamente para tu versión de Minecraft y para Fabric. Si un mod no tiene versión para la tuya — sáltalo, nunca fuerces una versión vieja.",
+golden:"<b>La regla de oro:</b> añade los mods uno a uno y comprueba que el juego abre. Si añades cinco a la vez y se cierra — no sabrás cuál es el culpable.",
+shader_note:"<b>Fíjate en la diferencia:</b> los mods (archivos <code dir=ltr>.jar</code>) van en la carpeta <b dir=ltr>mods</b>. El shader E-LITE es un archivo <code dir=ltr>.zip</code> y va en la carpeta <b dir=ltr>shaderpacks</b> — ¡no lo descomprimas!",
+settings_title_ns:"Ajustes para el máximo FPS",settings_title_sh:"Ajustes de E-LITE para buen FPS",
+settings_sub:"En el juego: <b>Options → Video Settings</b>. Empieza con estos valores, y si aún no va fluido — baja Render Distance en 2. Si va muy fluido — puedes subirlo de nuevo.",
+fps_note:"<b>Cómo medir FPS bien:</b> quédate en el mismo sitio exacto, espera unos segundos a que carguen los chunks, y solo entonces mira el número. Mientras corres a un sitio nuevo el FPS siempre baja — no es una prueba justa. Cambia un ajuste cada vez y prueba otra vez en el mismo sitio.",
+install_h:"Cómo instalar, paso a paso",install_sub:"El mismo orden sirve para los dos modos. El modo E-LITE tiene dos pasos extra al final.",
+s1h:"Instala Fabric para tu versión",s1p:"En tu launcher elige un perfil Fabric para la misma versión de Minecraft que juegas, y abre el juego una vez para que se creen las carpetas.",
+s2h:"Descarga los mods de la lista de arriba",s2p:"En cada página de Modrinth elige tu versión de Minecraft y <b>Fabric</b>, y descarga el archivo <code>.jar</code>. No lo abras ni le cambies el nombre.",
+s3h:"Pon los archivos jar en la carpeta mods",s3p:"Todos los archivos <code>.jar</code> van en la carpeta <code>mods</code> del perfil. Si hay una versión vieja del mismo mod — bórrala, para que no haya dos.",
+s4h:"Pon E-LITE en la carpeta shaderpacks",s4p:"El archivo de E-LITE es un <code>.zip</code> — ponlo tal cual en la carpeta <code>shaderpacks</code>. <b>No</b> lo descomprimas ni lo pongas en mods.",
+s5h:"Activa el shader en el juego",s5p:"<b>Options → Video Settings → Shader Packs</b>, elige E-LITE, luego entra en los ajustes del shader y elige el perfil <b dir=ltr>Very Low</b>.",
+s6h:"Prueba y ajusta",s6p:"Entra a un mundo, quédate en un sitio, espera a que carguen los chunks y mira el FPS. ¿No va fluido? Baja Render Distance en 2 y prueba otra vez en el mismo sitio.",
+dont_h:"Qué conviene — y qué no descargar",dont_sub:"La mitad de los problemas con mods vienen de descargas inútiles o sitios sospechosos.",
+good_h:"✅ Conviene",
+g1:"Descargar solo de <b>Modrinth</b> o <b>CurseForge</b> — la página oficial de cada mod.",
+g2:"Comprobar que cada mod es exactamente para tu versión de Minecraft y Fabric.",
+g3:"Añadir un mod, abrir el juego, y solo entonces añadir el siguiente.",
+g4:"Actualizar Sodium e Iris <b>juntos</b> — funcionan como pareja.",
+g5:"Guardar una copia de tu mundo antes de cambiar mods.",
+g6:"Cerrar apps en segundo plano cuando el dispositivo se calienta — el calor baja el FPS.",
+bad_h:"⛔ No descargar / no hacer",
+b1:"<b>OptiFine junto con Sodium e Iris</b> — no funcionan juntos. Elige un lado: aquí es Sodium + Iris.",
+b2:"Mods de sitios cualquiera que prometen “FPS x10” — algunos traen virus.",
+b3:"Dos versiones del mismo mod en la misma carpeta.",
+b4:"Shaders pesados (BSL, Complementary en High, etc.) en un dispositivo débil — E-LITE y MakeUp se hicieron justo para eso.",
+b5:"Resource packs de alta resolución (128x o más) si el FPS importa.",
+b6:"Decenas de mods de “rendimiento” a la vez — la lista de aquí basta.",
+fix_h:"¿Algo no funciona? Soluciones rápidas",fix_sub:"Los problemas más comunes con shaders ligeros y mods de rendimiento, y la solución de cada uno.",
+f1q:"Cuadrado negro alrededor del sol o la luna en E-LITE",
+f1body:"<p>Es un problema conocido de E-LITE y MakeUp en algunos dispositivos. No hace falta cambiar de shader.</p><p class=fix>La solución: en los ajustes del shader baja <code>Sun/Moon power</code> de <code>1.0</code> a <code>0.5</code>. El cuadrado negro desaparece y el sol se ve normal, con un brillo suave.</p>",
+f2q:"El shader se ve casi como el juego normal",
+f2body:"<p>Probablemente el shader entró en modo <b>fallback</b> — cargó pero los efectos están apagados, por ejemplo porque el perfil es demasiado bajo o falta algo. Pasa también con otros shaders, como Complementary Reimagined en dispositivos débiles.</p><p class=fix>La solución: comprueba que Iris y Sodium están actualizados juntos, sube el perfil un paso (por ejemplo de Very Low a Low), y asegúrate de que el shader está elegido en Shader Packs y no en Off.</p>",
+f3q:"FPS bajo con shader, sobre todo cerca del agua o construcciones grandes",
+f3body:"<p>El agua, el cristal y muchos bloques alrededor es lo más pesado para un shader. Primero mide bien: quédate en un sitio y espera a que carguen los chunks.</p><p class=fix>La solución, en orden: baja Render Distance en 2 → apaga Waving plants en los ajustes del shader → baja a Shadowless Low en MakeUp o Very Low en E-LITE → cierra apps en segundo plano si el dispositivo está caliente.</p>",
+f4q:"El juego se cierra después de añadir un mod",
+f4body:"<p>Casi siempre es una versión incorrecta: un mod para otra versión de Minecraft, o un mod de Forge/NeoForge en un perfil Fabric.</p><p class=fix>La solución: saca el último mod que añadiste de la carpeta <code>mods</code>, abre el juego, y descarga de nuevo la versión exacta para tu juego y Fabric. ¿Sigue cerrándose? Saca mods uno a uno hasta que el juego abra.</p>",
+f5q:"El shader no aparece en la lista del juego",
+f5body:"<p>Tres razones comunes: el archivo se descomprimió, está en la carpeta mods en vez de shaderpacks, o Iris no está instalado.</p><p class=fix>La solución: el archivo <code>.zip</code> de E-LITE debe estar tal cual dentro de <code>shaderpacks</code>, e Iris + Sodium dentro de <code>mods</code>. Luego elígelo en Options → Video Settings → Shader Packs.</p>",
+f6q:"¿Qué shader ligero es mejor para un dispositivo débil?",
+f6body:"<p>Dos buenas opciones: <b>E-LITE</b> en el perfil <code>Very Low</code> — más bonito, con un borde blanco en el bloque que miras; o <b>MakeUp - Ultra Fast</b> en <code>Shadowless Low</code> con <code>Waving plants</code> apagado — el más ligero que hay.</p><p class=fix>Empieza con E-LITE Very Low. ¿Aún no va fluido? Cambia a MakeUp Shadowless Low.</p>",
+copy_h:"La lista para copiar",copy_sub:"Para enviarla a un amigo o guardarla. La lista se actualiza según el modo que elegiste arriba.",
+copy_btn:"📋 Copiar la lista",copied:"¡Copiado! ✅",copy_manual:"No se pudo copiar — selecciona el texto a mano",
+donate_h:"Donaciones muy pronto 💛",
+donate_p:"Este sitio es totalmente gratis y seguirá gratis. Si te ayudó y <b>solo si quieres</b>, pronto podrás donar aquí para apoyarlo — no hay ninguna obligación.",
+soon:"Muy pronto",credit_card:"Tarjeta de crédito",
+donate_small:"Los botones de donación se activarán aquí en cuanto haya un enlace listo. Mientras tanto, compartirlo con un amigo ayuda igual 🙂",
+footer:"Guía no oficial. Minecraft es una marca de Mojang. Todos los mods y shaders pertenecen a sus creadores y se descargan de sus páginas oficiales en Modrinth.",
+tag_must:"Imprescindible",tag_rec:"Recomendado",tag_opt:"Opcional",tag_must_shader:"Imprescindible para shaders",tag_shader:"El shader",tag_alt:"Alternativa más ligera",
+where:"Va en la carpeta {folder}",dl:"⬇ Descargar de la página oficial",
+name_bg:"Apps en segundo plano",val_close:"Cerrarlas",val_sunmoon:"0.5 (si hay cuadrado negro)",val_off_if:"Off (si no va fluido)",
+list_title_ns:"Mods de FPS para Minecraft, sin shaders (Fabric)",list_title_sh:"Mods de FPS para Minecraft + E-LITE (Fabric)",
+list_download:"Descarga solo de Modrinth, versión exacta + Fabric:",list_settings:"Ajustes ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Móvil",list_black:"¿Cuadrado negro alrededor del sol/la luna? Pon Sun/Moon power en 0.5",
+share_intro:"Me ayudó, así que lo comparto 🙂\nMinecraft FPS Helper — guía de mods de FPS para Minecraft, {mode}, {device}:\n\n",
+mode_ns:"sin shaders",mode_sh:"con E-LITE",dev_pc:"para PC",dev_phone:"para móvil",
+copied_share:"¡Copiado! Ahora puedes pegarlo en cualquier app ✅",copy_fail:"No se pudo copiar — prueba el botón de compartir",sent:"¡Enviado! 🎉"
+},why:{
+graphics_fast:"El ajuste que más influye después de Render Distance. Hojas y agua más simples.",
+rd_ns_pc:"Empieza en 8. ¿Fluido? Súbelo. ¿No? Baja a 6.",
+sim_pc:"Hasta dónde el juego calcula mobs y granjas. Más bajo = menos carga.",
+clouds_fast:"Las nubes bonitas cuestan FPS. Off es lo más rápido.",
+particles_dec:"Menos partículas en lluvia, explosiones y granjas.",
+entity_pc:"Los mobs lejanos no se dibujan. Ayuda en granjas y aldeas.",
+smooth:"La luz suave cuesta rendimiento en un dispositivo débil.",
+biome_pc:"0 es lo más rápido, pero los cambios de color entre biomas son bruscos.",
+vsync:"Apagado = FPS sin límite de pantalla. Si ves cortes en la imagen, actívalo.",
+maxfps:"Para medir FPS. Para sesiones largas puedes limitarlo a tu pantalla contra el calor.",
+graphics_phone:"Imprescindible en móvil. Fancy es demasiado pesado para la mayoría.",
+rd_ns_phone:"El ajuste más importante en móvil. Empieza en 6, sube solo si va fluido.",
+sim_phone:"Menos cálculos = menos calor y menos lag.",
+clouds_off:"Ahorra FPS y batería.",
+particles_phone:"Especialmente importante cerca de granjas y agua.",
+entity_phone:"Menos mobs dibujados desde lejos.",
+smooth_phone:"Una mejora notable en la GPU del móvil.",
+biome0:"Lo más rápido.",
+maxfps_phone:"Limitarlo evita el calentamiento. Un móvil caliente baja el FPS solo.",
+bg_apps:"Sobre todo cuando el móvil se calienta — calor = menos FPS.",
+profile_pc:"Empieza aquí. ¿Muy fluido? Sube a Low.",
+rd_sh_pc:"Con shader, baja 2 chunks respecto a lo que funcionaba sin shader.",
+graphics_shader:"El shader pone lo bonito, no hace falta Fancy.",
+clouds_shader:"El shader tiene sus propias nubes.",
+waving_pc:"Las plantas que se mueven son bonitas pero cuestan FPS.",
+sunmoon:"La solución al cuadrado negro alrededor del sol y la luna.",
+maxfps_shader:"Puedes limitarlo a tu pantalla si el PC se calienta.",
+profile_phone:"En móvil, no subas de esto al principio.",
+rd_sh_phone:"Con shader en móvil, esto es la diferencia entre fluido y con lag.",
+particles_min:"Importante cerca del agua y las granjas.",
+waving_phone:"Un ahorro notable en móvil.",
+maxfps60:"Evita el calentamiento que baja el FPS tras unos minutos.",
+bg_apps_phone:"Móvil caliente = FPS que cae. Cierra todo antes de jugar."
+},mods:{
+fabric:"La base que otros mods necesitan para funcionar. Sin esto, algunos mods simplemente no cargan.",
+sodium:"El mod de FPS más importante. Reemplaza el motor gráfico del juego y da la mayor mejora, sobre todo en un dispositivo débil.",
+lithium:"Acelera la lógica del juego: mobs, física y ticks de bloques. Ayuda más en un jugador y en granjas.",
+ferrite:"Baja el uso de memoria (RAM) del juego. Menos tirones, sobre todo con muchos mods.",
+entity:"No dibuja mobs ni cofres escondidos tras paredes. Una gran mejora en granjas, almacenes y aldeas.",
+immediately:"Acelera el dibujo de texto, carteles e interfaz. Se nota en lobbies de servidores y sitios con muchos carteles.",
+moreculling:"Otra capa de ahorro al dibujar bloques y hojas. Si ves fallos visuales — es el primer mod que hay que quitar.",
+dynamic:"Baja el consumo cuando el juego está en segundo plano o minimizado. No sube el FPS jugando, pero ahorra batería y calor.",
+modmenu:"Muestra la lista de mods en el juego y da acceso a sus ajustes. No mejora el FPS, pero facilita ajustar.",
+iris:"El mod que ejecuta shaders sobre Sodium. Sin Iris no hay shaders — y actualízalo siempre junto con Sodium.",
+elite:"Un shader ligero basado en MakeUp - Ultra Fast, pero más bonito. Empieza en el perfil Very Low. Archivo zip — ¡no lo descomprimas!",
+makeup:"Si E-LITE aún pesa: MakeUp en Shadowless Low con Waving plants apagado es lo más ligero que hay."
+}},
+pt:{ui:{
+meta_title:"Minecraft FPS Helper — mods e configurações de FPS",
+meta_desc:"Minecraft FPS Helper — quais mods de FPS baixar sem shaders ou com E-LITE, quais configurações usar no PC e no celular, e soluções para problemas comuns.",
+lang_label:"🌐 Idioma:",
+share_h:"Ajudou? Compartilha com um amigo 👾",
+share_p:"Um toque abre os apps de compartilhar do celular, como no YouTube. Envia a lista de mods e as configurações — e se você escolher abaixo sem shaders / com E-LITE e PC / celular, a mensagem muda conforme sua escolha.",
+share_btn:"📤 Compartilhar com um amigo",share_email:"✉️ E-mail",share_copy:"📋 Copiar",
+hero_h:"Mais <span class=pixel style=font-size:.82em>FPS</span>,<br>menos lag.<br><span class=hl>Com ou sem shaders.</span>",
+lede:"Uma lista clara: quais mods baixar sem shaders para o máximo de FPS, quais mods você precisa para o E-LITE, quais configurações usar — e o que nunca baixar.",
+quick_mods:"Para a lista de mods ↓",quick_settings:"Configurações",quick_fix:"Problema? Soluções",
+switch_q:"Primeiro — como você joga?",
+btn_noshader:"🚫 Sem shaders<small>Máximo de FPS, visual normal do jogo</small>",
+btn_shader:"✨ Com E-LITE<small>Um shader leve e bonito, com bom FPS</small>",
+device_q:"Você joga em quê?",btn_pc:"💻 PC",btn_phone:"📱 Celular",
+mods_title_ns:"Os mods que você precisa — sem shaders",mods_title_sh:"Os mods que você precisa — com E-LITE",
+mods_sub:"Todos para <b>Fabric</b>, todos grátis, e baixe só do <b>Modrinth</b> (os botões aqui levam para lá). Importante: cada mod precisa ser exatamente da sua versão do Minecraft e do Fabric. Se um mod não tiver versão para a sua — só pula ele, nunca força uma versão antiga.",
+golden:"<b>A regra de ouro:</b> adicione os mods um de cada vez e confira se o jogo abre. Se adicionar cinco de uma vez e ele fechar — você não vai saber qual é o culpado.",
+shader_note:"<b>Repara na diferença:</b> mods (arquivos <code dir=ltr>.jar</code>) vão na pasta <b dir=ltr>mods</b>. O shader E-LITE é um arquivo <code dir=ltr>.zip</code> e vai na pasta <b dir=ltr>shaderpacks</b> — não descompacta ele!",
+settings_title_ns:"Configurações para o máximo de FPS",settings_title_sh:"Configurações do E-LITE para bom FPS",
+settings_sub:"No jogo: <b>Options → Video Settings</b>. Começa com esses valores, e se ainda não estiver liso — diminui o Render Distance em 2. Se estiver muito liso — pode aumentar de volta.",
+fps_note:"<b>Como testar FPS do jeito certo:</b> fica exatamente no mesmo lugar, espera alguns segundos os chunks carregarem, e só então olha o número. Correndo para um lugar novo o FPS sempre cai — não é um teste justo. Muda uma configuração por vez e testa de novo no mesmo lugar.",
+install_h:"Como instalar, passo a passo",install_sub:"A mesma ordem funciona nos dois modos. O modo E-LITE tem dois passos extras no final.",
+s1h:"Instala o Fabric da sua versão",s1p:"No launcher escolhe um perfil Fabric da mesma versão do Minecraft que você joga, e abre o jogo uma vez para as pastas serem criadas.",
+s2h:"Baixa os mods da lista acima",s2p:"Em cada página do Modrinth escolhe sua versão do Minecraft e <b>Fabric</b>, e baixa o arquivo <code>.jar</code>. Não abre ele nem muda o nome.",
+s3h:"Coloca os arquivos jar na pasta mods",s3p:"Todos os arquivos <code>.jar</code> vão na pasta <code>mods</code> do perfil. Se tiver uma versão antiga do mesmo mod lá — apaga ela, para não ficar dois.",
+s4h:"Coloca o E-LITE na pasta shaderpacks",s4p:"O arquivo do E-LITE é um <code>.zip</code> — coloca ele do jeito que está na pasta <code>shaderpacks</code>. <b>Não</b> descompacta e não coloca na mods.",
+s5h:"Liga o shader no jogo",s5p:"<b>Options → Video Settings → Shader Packs</b>, escolhe o E-LITE, depois entra nas configurações do shader e escolhe o perfil <b dir=ltr>Very Low</b>.",
+s6h:"Testa e ajusta",s6p:"Entra num mundo, fica num lugar só, espera os chunks carregarem e olha o FPS. Não está liso? Diminui o Render Distance em 2 e testa de novo no mesmo lugar.",
+dont_h:"O que vale a pena — e o que não baixar",dont_sub:"Metade dos problemas com mods vem de downloads inúteis ou sites duvidosos.",
+good_h:"✅ Vale a pena",
+g1:"Baixar só do <b>Modrinth</b> ou <b>CurseForge</b> — a página oficial de cada mod.",
+g2:"Conferir se cada mod é exatamente da sua versão do Minecraft e do Fabric.",
+g3:"Adicionar um mod, abrir o jogo, e só então adicionar o próximo.",
+g4:"Atualizar Sodium e Iris <b>juntos</b> — eles trabalham em dupla.",
+g5:"Fazer backup do mundo antes de mexer nos mods.",
+g6:"Fechar apps em segundo plano quando o aparelho esquenta — calor derruba o FPS.",
+bad_h:"⛔ Não baixar / não fazer",
+b1:"<b>OptiFine junto com Sodium e Iris</b> — eles não funcionam juntos. Escolhe um lado: aqui é Sodium + Iris.",
+b2:"Mods de sites aleatórios prometendo “FPS x10” — alguns vêm com vírus.",
+b3:"Duas versões do mesmo mod na mesma pasta.",
+b4:"Shaders pesados (BSL, Complementary no High, etc.) num aparelho fraco — E-LITE e MakeUp foram feitos exatamente para isso.",
+b5:"Resource packs em alta resolução (128x ou mais) se o FPS importa.",
+b6:"Dezenas de mods de “performance” de uma vez — a lista daqui já basta.",
+fix_h:"Algo não funciona? Soluções rápidas",fix_sub:"Os problemas mais comuns com shaders leves e mods de performance, e a solução de cada um.",
+f1q:"Quadrado preto em volta do sol ou da lua no E-LITE",
+f1body:"<p>É um problema conhecido do E-LITE e do MakeUp em alguns aparelhos. Não precisa trocar de shader.</p><p class=fix>A solução: nas configurações do shader diminui <code>Sun/Moon power</code> de <code>1.0</code> para <code>0.5</code>. O quadrado preto some e o sol fica normal, com um brilho suave.</p>",
+f2q:"O shader parece quase o jogo normal",
+f2body:"<p>Provavelmente o shader entrou em modo <b>fallback</b> — carregou mas os efeitos estão desligados, por exemplo porque o perfil está baixo demais ou falta algo. Isso acontece com outros shaders também, como o Complementary Reimagined em aparelhos fracos.</p><p class=fix>A solução: confere se Iris e Sodium estão atualizados juntos, sobe o perfil um passo (por exemplo de Very Low para Low), e garante que o shader está escolhido no Shader Packs e não em Off.</p>",
+f3q:"FPS baixo com shader, principalmente perto de água ou construções grandes",
+f3body:"<p>Água, vidro e muitos blocos em volta são o mais pesado para um shader. Primeiro testa do jeito certo: fica num lugar só e espera os chunks carregarem.</p><p class=fix>A solução, em ordem: diminui o Render Distance em 2 → desliga Waving plants nas configurações do shader → desce para Shadowless Low no MakeUp ou Very Low no E-LITE → fecha apps em segundo plano se o aparelho estiver quente.</p>",
+f4q:"O jogo fecha depois que adicionei um mod",
+f4body:"<p>Quase sempre é versão errada: mod de outra versão do Minecraft, ou mod de Forge/NeoForge num perfil Fabric.</p><p class=fix>A solução: tira o último mod que você adicionou da pasta <code>mods</code>, abre o jogo, e baixa de novo a versão exata do seu jogo e do Fabric. Ainda fecha? Tira os mods um por um até o jogo abrir.</p>",
+f5q:"O shader não aparece na lista do jogo",
+f5body:"<p>Três motivos comuns: o arquivo foi descompactado, está na pasta mods em vez de shaderpacks, ou o Iris não está instalado.</p><p class=fix>A solução: o arquivo <code>.zip</code> do E-LITE precisa estar do jeito que está dentro de <code>shaderpacks</code>, e Iris + Sodium dentro de <code>mods</code>. Depois escolhe ele em Options → Video Settings → Shader Packs.</p>",
+f6q:"Qual shader leve é melhor para um aparelho fraco?",
+f6body:"<p>Duas boas opções: <b>E-LITE</b> no perfil <code>Very Low</code> — mais bonito, com contorno branco no bloco que você olha; ou <b>MakeUp - Ultra Fast</b> no <code>Shadowless Low</code> com <code>Waving plants</code> desligado — o mais leve que existe.</p><p class=fix>Começa com E-LITE Very Low. Ainda não está liso? Troca para MakeUp Shadowless Low.</p>",
+copy_h:"A lista para copiar",copy_sub:"Para enviar para um amigo ou guardar. A lista muda conforme o modo que você escolheu acima.",
+copy_btn:"📋 Copiar a lista",copied:"Copiado! ✅",copy_manual:"Não deu para copiar — seleciona o texto na mão",
+donate_h:"Doações em breve 💛",
+donate_p:"Este site é totalmente grátis e vai continuar grátis. Se ele te ajudou e <b>só se você quiser</b>, em breve vai dar para doar aqui para apoiar — não tem obrigação nenhuma.",
+soon:"Em breve",credit_card:"Cartão de crédito",
+donate_small:"Os botões de doação vão ligar aqui assim que tiver um link pronto. Enquanto isso, compartilhar com um amigo ajuda igual 🙂",
+footer:"Guia não oficial. Minecraft é marca da Mojang. Todos os mods e shaders pertencem aos criadores deles e são baixados das páginas oficiais no Modrinth.",
+tag_must:"Essencial",tag_rec:"Recomendado",tag_opt:"Opcional",tag_must_shader:"Essencial p/ shaders",tag_shader:"O shader",tag_alt:"Alternativa mais leve",
+where:"Vai na pasta {folder}",dl:"⬇ Baixar da página oficial",
+name_bg:"Apps em segundo plano",val_close:"Fechar",val_sunmoon:"0.5 (se quadrado preto)",val_off_if:"Off (se não estiver liso)",
+list_title_ns:"Mods de FPS para Minecraft, sem shaders (Fabric)",list_title_sh:"Mods de FPS para Minecraft + E-LITE (Fabric)",
+list_download:"Baixa só do Modrinth, versão exata + Fabric:",list_settings:"Configurações ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Celular",list_black:"Quadrado preto em volta do sol/lua? Coloca Sun/Moon power em 0.5",
+share_intro:"Me ajudou, então estou compartilhando 🙂\nMinecraft FPS Helper — guia de mods de FPS para Minecraft, {mode}, {device}:\n\n",
+mode_ns:"sem shaders",mode_sh:"com E-LITE",dev_pc:"para PC",dev_phone:"para celular",
+copied_share:"Copiado! Agora dá para colar em qualquer app ✅",copy_fail:"Não deu para copiar — tenta o botão de compartilhar",sent:"Enviado! 🎉"
+},why:{
+graphics_fast:"A configuração que mais pesa depois do Render Distance. Folhas e água mais simples.",
+rd_ns_pc:"Começa em 8. Liso? Aumenta. Não? Desce para 6.",
+sim_pc:"Até onde o jogo calcula mobs e farms. Menor = menos carga.",
+clouds_fast:"Nuvem bonita custa FPS. Off é o mais rápido.",
+particles_dec:"Menos partículas em chuva, explosões e farms.",
+entity_pc:"Mobs longe não são desenhados. Ajuda em farms e vilas.",
+smooth:"Luz suave custa performance num aparelho fraco.",
+biome_pc:"0 é o mais rápido, mas a troca de cor entre biomas fica dura.",
+vsync:"Desligado = FPS sem limite da tela. Se a imagem rasgar, liga.",
+maxfps:"Para testar FPS. Para jogar muito tempo, pode limitar à tela contra o calor.",
+graphics_phone:"Essencial no celular. Fancy é pesado demais para a maioria.",
+rd_ns_phone:"A configuração mais importante no celular. Começa em 6, sobe só se estiver liso.",
+sim_phone:"Menos cálculos = menos calor e menos lag.",
+clouds_off:"Economiza FPS e bateria.",
+particles_phone:"Especialmente importante perto de farms e água.",
+entity_phone:"Menos mobs desenhados de longe.",
+smooth_phone:"Um ganho bem visível na GPU do celular.",
+biome0:"O mais rápido.",
+maxfps_phone:"Limitar evita esquentar. Celular quente derruba o FPS sozinho.",
+bg_apps:"Principalmente quando o celular esquenta — calor = menos FPS.",
+profile_pc:"Começa aqui. Muito liso? Sobe para Low.",
+rd_sh_pc:"Com shader, desce 2 chunks do que funcionava sem shader.",
+graphics_shader:"O shader faz a beleza, não precisa de Fancy.",
+clouds_shader:"O shader tem as próprias nuvens.",
+waving_pc:"Planta balançando é bonita mas custa FPS.",
+sunmoon:"A solução do quadrado preto em volta do sol e da lua.",
+maxfps_shader:"Pode limitar à tela se o PC esquentar.",
+profile_phone:"No celular, não passa disso no começo.",
+rd_sh_phone:"Com shader no celular, isso é a diferença entre liso e travando.",
+particles_min:"Importante perto de água e farms.",
+waving_phone:"Uma economia bem visível no celular.",
+maxfps60:"Evita o aquecimento que derruba o FPS depois de alguns minutos.",
+bg_apps_phone:"Celular quente = FPS cai. Fecha tudo antes de jogar."
+},mods:{
+fabric:"A base que outros mods precisam para funcionar. Sem isso, alguns mods simplesmente não carregam.",
+sodium:"O mod de FPS mais importante. Troca o motor gráfico do jogo e dá o maior ganho, principalmente num aparelho fraco.",
+lithium:"Acelera a lógica do jogo: mobs, física e ticks de blocos. Ajuda mais no singleplayer e em farms.",
+ferrite:"Diminui o uso de memória (RAM) do jogo. Menos travadinhas, principalmente com muitos mods.",
+entity:"Não desenha mobs e baús escondidos atrás de paredes. Um ganho grande em farms, depósitos e vilas.",
+immediately:"Acelera o desenho de texto, placas e interface. Dá para notar em lobbies de servidores e lugares com muitas placas.",
+moreculling:"Mais uma camada de economia desenhando blocos e folhas. Se aparecerem falhas visuais — é o primeiro mod para tirar.",
+dynamic:"Diminui o consumo quando o jogo está em segundo plano ou minimizado. Não aumenta FPS jogando, mas economiza bateria e calor.",
+modmenu:"Mostra a lista de mods no jogo e dá acesso às configurações deles. Não melhora FPS, mas facilita ajustar.",
+iris:"O mod que roda shaders por cima do Sodium. Sem Iris não tem shader — e atualiza ele sempre junto com o Sodium.",
+elite:"Um shader leve baseado no MakeUp - Ultra Fast, mas mais bonito. Começa no perfil Very Low. Arquivo zip — não descompacta!",
+makeup:"Se o E-LITE ainda estiver pesado: MakeUp no Shadowless Low com Waving plants desligado é o mais leve que existe."
+}},
+ru:{ui:{
+meta_title:"Minecraft FPS Helper — моды и настройки FPS",
+meta_desc:"Minecraft FPS Helper — какие моды на FPS скачивать без шейдеров или с E-LITE, какие настройки ставить на ПК и телефоне, и решения частых проблем.",
+lang_label:"🌐 Язык:",
+share_h:"Помогло? Поделись с другом 👾",
+share_p:"Одно нажатие открывает приложения для отправки на телефоне, как на YouTube. Отправляются список модов и настройки — а если ниже выбрать без шейдеров / с E-LITE и ПК / телефон, сообщение обновится под твой выбор.",
+share_btn:"📤 Поделиться с другом",share_email:"✉️ Почта",share_copy:"📋 Копировать",
+hero_h:"Больше <span class=pixel style=font-size:.82em>FPS</span>,<br>меньше лагов.<br><span class=hl>С шейдерами или без.</span>",
+lede:"Один понятный список: какие моды скачать без шейдеров ради максимума FPS, какие моды нужны для E-LITE, какие настройки поставить — и что не скачивать никогда.",
+quick_mods:"К списку модов ↓",quick_settings:"Настройки",quick_fix:"Проблема? Решения",
+switch_q:"Сначала — как ты играешь?",
+btn_noshader:"🚫 Без шейдеров<small>Максимум FPS, обычный вид игры</small>",
+btn_shader:"✨ С E-LITE<small>Лёгкий красивый шейдер, FPS всё равно хороший</small>",
+device_q:"На чём ты играешь?",btn_pc:"💻 ПК",btn_phone:"📱 Телефон",
+mods_title_ns:"Нужные моды — без шейдеров",mods_title_sh:"Нужные моды — с E-LITE",
+mods_sub:"Все для <b>Fabric</b>, все бесплатные, и скачивай их только с <b>Modrinth</b> (кнопки здесь ведут туда). Важно: каждый мод должен быть точно под твою версию Minecraft и Fabric. Если у мода нет версии под твою — просто пропусти его, никогда не ставь старую версию силой.",
+golden:"<b>Золотое правило:</b> добавляй моды по одному и проверяй, что игра открывается. Если добавить пять сразу и игра упадёт — не поймёшь, кто виноват.",
+shader_note:"<b>Обрати внимание на разницу:</b> моды (файлы <code dir=ltr>.jar</code>) идут в папку <b dir=ltr>mods</b>. Шейдер E-LITE — это файл <code dir=ltr>.zip</code>, он идёт в папку <b dir=ltr>shaderpacks</b> — не распаковывай его!",
+settings_title_ns:"Настройки для максимума FPS",settings_title_sh:"Настройки E-LITE для хорошего FPS",
+settings_sub:"В игре: <b>Options → Video Settings</b>. Начни с этих значений, а если всё ещё не плавно — уменьши Render Distance на 2. Если очень плавно — можно поднять обратно.",
+fps_note:"<b>Как правильно проверять FPS:</b> стой ровно на том же месте, подожди несколько секунд, пока загрузятся чанки, и только потом смотри на цифру. Пока бежишь в новое место, FPS всегда падает — это нечестный тест. Меняй одну настройку за раз и проверяй снова на том же месте.",
+install_h:"Как установить, шаг за шагом",install_sub:"Тот же порядок работает в обоих режимах. В режиме E-LITE в конце два дополнительных шага.",
+s1h:"Установи Fabric под свою версию",s1p:"В лаунчере выбери профиль Fabric для той же версии Minecraft, в которую играешь, и открой игру один раз, чтобы создались папки.",
+s2h:"Скачай моды из списка выше",s2p:"На каждой странице Modrinth выбери свою версию Minecraft и <b>Fabric</b> и скачай файл <code>.jar</code>. Не открывай его и не переименовывай.",
+s3h:"Положи файлы jar в папку mods",s3p:"Все файлы <code>.jar</code> идут в папку <code>mods</code> профиля. Если там есть старая версия того же мода — удали её, чтобы не было двух.",
+s4h:"Положи E-LITE в папку shaderpacks",s4p:"Файл E-LITE — это <code>.zip</code>: положи его как есть в папку <code>shaderpacks</code>. <b>Не</b> распаковывай его и не клади в mods.",
+s5h:"Включи шейдер в игре",s5p:"<b>Options → Video Settings → Shader Packs</b>, выбери E-LITE, затем зайди в настройки шейдера и выбери профиль <b dir=ltr>Very Low</b>.",
+s6h:"Проверь и настрой",s6p:"Зайди в мир, стой на одном месте, подожди загрузки чанков и посмотри FPS. Не плавно? Уменьши Render Distance на 2 и проверь снова на том же месте.",
+dont_h:"Что стоит делать — и что не скачивать",dont_sub:"Половина проблем с модами — от ненужных загрузок или сомнительных сайтов.",
+good_h:"✅ Стоит",
+g1:"Скачивать только с <b>Modrinth</b> или <b>CurseForge</b> — официальных страниц каждого мода.",
+g2:"Проверять, что каждый мод точно под твою версию Minecraft и Fabric.",
+g3:"Добавить один мод, открыть игру, и только потом добавлять следующий.",
+g4:"Обновлять Sodium и Iris <b>вместе</b> — они работают парой.",
+g5:"Сохранить копию мира перед сменой модов.",
+g6:"Закрывать фоновые приложения, когда устройство греется — нагрев снижает FPS.",
+bad_h:"⛔ Не скачивать / не делать",
+b1:"<b>OptiFine вместе с Sodium и Iris</b> — они не работают вместе. Выбери одну сторону: здесь это Sodium + Iris.",
+b2:"Моды со случайных сайтов, обещающие «FPS x10», — в некоторых вирусы.",
+b3:"Две версии одного мода в одной папке.",
+b4:"Тяжёлые шейдеры (BSL, Complementary на High и т.п.) на слабом устройстве — E-LITE и MakeUp сделаны как раз для этого.",
+b5:"Ресурспаки высокого разрешения (128x и выше), если важен FPS.",
+b6:"Десятки «оптимизирующих» модов сразу — списка здесь достаточно.",
+fix_h:"Что-то не работает? Быстрые решения",fix_sub:"Самые частые проблемы с лёгкими шейдерами и модами на производительность, и решение для каждой.",
+f1q:"Чёрный квадрат вокруг солнца или луны в E-LITE",
+f1body:"<p>Это известная проблема E-LITE и MakeUp на некоторых устройствах. Менять шейдер не нужно.</p><p class=fix>Решение: в настройках шейдера уменьши <code>Sun/Moon power</code> с <code>1.0</code> до <code>0.5</code>. Чёрный квадрат исчезнет, а солнце будет выглядеть нормально, с мягким свечением.</p>",
+f2q:"Шейдер выглядит почти как обычная игра",
+f2body:"<p>Шейдер, скорее всего, вошёл в режим <b>fallback</b> — загрузился, но эффекты выключены, например потому что профиль слишком низкий или чего-то не хватает. Так бывает и с другими шейдерами, например Complementary Reimagined на слабых устройствах.</p><p class=fix>Решение: проверь, что Iris и Sodium обновлены вместе, подними профиль на один шаг (например с Very Low до Low) и убедись, что шейдер действительно выбран в Shader Packs, а не стоит на Off.</p>",
+f3q:"Низкий FPS с шейдером, особенно у воды или больших построек",
+f3body:"<p>Вода, стекло и много блоков вокруг — самое тяжёлое для шейдера. Сначала проверь правильно: стой на одном месте и подожди загрузки чанков.</p><p class=fix>Решение по порядку: уменьши Render Distance на 2 → выключи Waving plants в настройках шейдера → опустись до Shadowless Low в MakeUp или Very Low в E-LITE → закрой фоновые приложения, если устройство горячее.</p>",
+f4q:"Игра вылетает после добавления мода",
+f4body:"<p>Почти всегда это неверная версия: мод для другой версии Minecraft или мод для Forge/NeoForge в профиле Fabric.</p><p class=fix>Решение: убери последний добавленный мод из папки <code>mods</code>, открой игру и скачай заново точную версию под твою игру и Fabric. Всё ещё вылетает? Убирай моды по одному, пока игра не откроется.</p>",
+f5q:"Шейдер не появляется в списке в игре",
+f5body:"<p>Три частые причины: файл распаковали, он лежит в папке mods вместо shaderpacks, или не установлен Iris.</p><p class=fix>Решение: файл <code>.zip</code> E-LITE должен лежать как есть внутри <code>shaderpacks</code>, а Iris + Sodium — внутри <code>mods</code>. Потом выбери его в Options → Video Settings → Shader Packs.</p>",
+f6q:"Какой лёгкий шейдер лучше для слабого устройства?",
+f6body:"<p>Два хороших варианта: <b>E-LITE</b> на профиле <code>Very Low</code> — красивее, с белой обводкой блока, на который смотришь; или <b>MakeUp - Ultra Fast</b> на <code>Shadowless Low</code> с выключенным <code>Waving plants</code> — самый лёгкий из существующих.</p><p class=fix>Начни с E-LITE Very Low. Всё ещё не плавно? Перейди на MakeUp Shadowless Low.</p>",
+copy_h:"Список для копирования",copy_sub:"Чтобы отправить другу или сохранить. Список обновляется по режиму, выбранному выше.",
+copy_btn:"📋 Копировать список",copied:"Скопировано! ✅",copy_manual:"Не удалось скопировать — выдели текст вручную",
+donate_h:"Донаты скоро 💛",
+donate_p:"Сайт полностью бесплатный и таким останется. Если он помог и <b>только если захочешь</b>, скоро здесь можно будет поддержать донатом — никакой обязанности нет.",
+soon:"Скоро",credit_card:"Банковская карта",
+donate_small:"Кнопки доната включатся здесь, как только будет готова ссылка. А пока поделиться с другом помогает не меньше 🙂",
+footer:"Неофициальный гайд. Minecraft — товарный знак Mojang. Все моды и шейдеры принадлежат их создателям и скачиваются с их официальных страниц на Modrinth.",
+tag_must:"Обязательно",tag_rec:"Рекомендуется",tag_opt:"Необязательно",tag_must_shader:"Нужен для шейдеров",tag_shader:"Сам шейдер",tag_alt:"Лёгкая альтернатива",
+where:"Идёт в папку {folder}",dl:"⬇ Скачать с официальной страницы",
+name_bg:"Фоновые приложения",val_close:"Закрыть",val_sunmoon:"0.5 (если чёрный квадрат)",val_off_if:"Off (если не плавно)",
+list_title_ns:"Моды на FPS для Minecraft, без шейдеров (Fabric)",list_title_sh:"Моды на FPS для Minecraft + E-LITE (Fabric)",
+list_download:"Скачивай только с Modrinth, точная версия + Fabric:",list_settings:"Настройки ({device}):",
+list_dev_pc:"ПК",list_dev_phone:"Телефон",list_black:"Чёрный квадрат вокруг солнца/луны? Поставь Sun/Moon power на 0.5",
+share_intro:"Мне помогло, поэтому делюсь 🙂\nMinecraft FPS Helper — гайд по модам на FPS для Minecraft, {mode}, {device}:\n\n",
+mode_ns:"без шейдеров",mode_sh:"с E-LITE",dev_pc:"для ПК",dev_phone:"для телефона",
+copied_share:"Скопировано! Теперь можно вставить в любое приложение ✅",copy_fail:"Не удалось скопировать — попробуй кнопку «Поделиться»",sent:"Отправлено! 🎉"
+},why:{
+graphics_fast:"Самая влиятельная настройка после Render Distance. Листья и вода проще.",
+rd_ns_pc:"Начни с 8. Плавно? Поднимай. Нет? Опускай до 6.",
+sim_pc:"Как далеко игра считает мобов и фермы. Ниже = меньше нагрузка.",
+clouds_fast:"Красивые облака стоят FPS. Off — быстрее всего.",
+particles_dec:"Меньше частиц в дожде, взрывах и на фермах.",
+entity_pc:"Далёкие мобы не рисуются. Помогает на фермах и в деревнях.",
+smooth:"Мягкое освещение стоит производительности на слабом устройстве.",
+biome_pc:"0 — быстрее всего, но переходы цвета между биомами резкие.",
+vsync:"Выключено = FPS не ограничен экраном. Если картинка рвётся, включи.",
+maxfps:"Для проверки FPS. Для долгой игры можно ограничить частотой экрана от нагрева.",
+graphics_phone:"Обязательно на телефоне. Fancy слишком тяжёлый для большинства устройств.",
+rd_ns_phone:"Самая важная настройка на телефоне. Начни с 6, поднимай только если плавно.",
+sim_phone:"Меньше расчётов = меньше нагрев и меньше лагов.",
+clouds_off:"Экономит FPS и батарею.",
+particles_phone:"Особенно важно у ферм и воды.",
+entity_phone:"Меньше мобов рисуется издалека.",
+smooth_phone:"Заметный выигрыш на GPU телефона.",
+biome0:"Быстрее всего.",
+maxfps_phone:"Ограничение предотвращает нагрев. Горячий телефон сам снижает FPS.",
+bg_apps:"Особенно когда телефон греется — нагрев = меньше FPS.",
+profile_pc:"Начни здесь. Очень плавно? Подними до Low.",
+rd_sh_pc:"С шейдером опустись на 2 чанка ниже того, что работало без шейдера.",
+graphics_shader:"Красоту делает шейдер, Fancy не нужен.",
+clouds_shader:"У шейдера свои облака.",
+waving_pc:"Качающиеся растения красивы, но стоят FPS.",
+sunmoon:"Решение чёрного квадрата вокруг солнца и луны.",
+maxfps_shader:"Можно ограничить частотой экрана, если ПК греется.",
+profile_phone:"На телефоне сначала не поднимайся выше этого.",
+rd_sh_phone:"С шейдером на телефоне это разница между плавно и лагами.",
+particles_min:"Важно у воды и ферм.",
+waving_phone:"Заметная экономия на телефоне.",
+maxfps60:"Предотвращает нагрев, который роняет FPS через несколько минут.",
+bg_apps_phone:"Горячий телефон = FPS падает. Закрой всё перед игрой."
+},mods:{
+fabric:"Основа, которая нужна другим модам для работы. Без неё часть модов просто не загрузится.",
+sodium:"Самый важный мод на FPS. Заменяет движок отрисовки игры и даёт самый большой прирост, особенно на слабом устройстве.",
+lithium:"Ускоряет логику игры: мобов, физику и тики блоков. Больше всего помогает в одиночной игре и на фермах.",
+ferrite:"Снижает потребление памяти (RAM) игрой. Меньше подтормаживаний, особенно со многими модами.",
+entity:"Не рисует мобов и сундуки, скрытые за стенами. Большой выигрыш на фермах, в хранилищах и деревнях.",
+immediately:"Ускоряет отрисовку текста, табличек и интерфейса. Заметно в лобби серверов и местах со многими табличками.",
+moreculling:"Ещё один слой экономии при отрисовке блоков и листьев. Если видишь визуальные глюки — этот мод убирают первым.",
+dynamic:"Снижает потребление ресурсов, когда игра в фоне или свёрнута. Не поднимает FPS в игре, но экономит батарею и нагрев.",
+modmenu:"Показывает список модов в игре и даёт доступ к их настройкам. FPS не улучшает, но облегчает настройку.",
+iris:"Мод, который запускает шейдеры поверх Sodium. Без Iris нет шейдеров — и обновляй его всегда вместе с Sodium.",
+elite:"Лёгкий шейдер на основе MakeUp - Ultra Fast, но красивее. Начни с профиля Very Low. Файл zip — не распаковывай!",
+makeup:"Если E-LITE всё ещё тяжёлый: MakeUp на Shadowless Low с выключенным Waving plants — самый лёгкий из существующих."
+}},
+ar:{ui:{
+meta_title:"Minecraft FPS Helper — مودات وإعدادات FPS",
+meta_desc:"Minecraft FPS Helper — أي مودات FPS تنزّل بدون شيدرز أو مع E-LITE، وأي إعدادات تستخدم على الكمبيوتر والهاتف، وحلول للمشاكل الشائعة.",
+lang_label:"🌐 اللغة:",
+share_h:"ساعدك؟ شاركه مع صديق 👾",
+share_p:"نقرة واحدة تفتح تطبيقات المشاركة في هاتفك، مثل يوتيوب. تُرسَل قائمة المودات والإعدادات — وإذا اخترت في الأسفل بدون شيدرز / مع E-LITE وكمبيوتر / هاتف، تتحدّث المشاركة حسب اختيارك.",
+share_btn:"📤 شارك مع صديق",share_email:"✉️ بريد إلكتروني",share_copy:"📋 نسخ",
+hero_h:"<span class=pixel style=font-size:.82em>FPS</span> أكثر،<br>لاق أقل.<br><span class=hl>مع شيدرز أو بدونها.</span>",
+lede:"قائمة واحدة واضحة: أي مودات تنزّل بدون شيدرز لأقصى FPS، وأي مودات تحتاج لـ E-LITE، وأي إعدادات تضع — وما الذي لا تنزّله أبدًا.",
+quick_mods:"إلى قائمة المودات ↓",quick_settings:"الإعدادات",quick_fix:"مشكلة؟ الحلول",
+switch_q:"أولًا — كيف تلعب؟",
+btn_noshader:"🚫 بدون شيدرز<small>أقصى FPS، شكل اللعبة العادي</small>",
+btn_shader:"✨ مع E-LITE<small>شيدر خفيف وجميل، وFPS جيد أيضًا</small>",
+device_q:"على ماذا تلعب؟",btn_pc:"💻 كمبيوتر",btn_phone:"📱 هاتف",
+mods_title_ns:"المودات التي تحتاجها — بدون شيدرز",mods_title_sh:"المودات التي تحتاجها — مع E-LITE",
+mods_sub:"كلها لـ <b>Fabric</b>، كلها مجانية، ونزّلها فقط من <b>Modrinth</b> (الأزرار هنا توصلك إلى هناك). مهم: كل مود يجب أن يكون بالضبط لإصدار Minecraft الخاص بك ولـ Fabric. إذا لم يكن لمود إصدار يناسب إصدارك — تخطَّه ببساطة، ولا تضع إصدارًا قديمًا بالقوة.",
+golden:"<b>القاعدة الذهبية:</b> أضف المودات واحدًا واحدًا وتأكد أن اللعبة تفتح. إذا أضفت خمسة دفعة واحدة وانهارت اللعبة — لن تعرف من المذنب.",
+shader_note:"<b>انتبه للفرق:</b> المودات (ملفات <code dir=ltr>.jar</code>) تذهب إلى مجلد <b dir=ltr>mods</b>. شيدر E-LITE ملف <code dir=ltr>.zip</code> ويذهب إلى مجلد <b dir=ltr>shaderpacks</b> — لا تفك ضغطه!",
+settings_title_ns:"الإعدادات لأقصى FPS",settings_title_sh:"إعدادات E-LITE لـ FPS جيد",
+settings_sub:"داخل اللعبة: <b>Options ← Video Settings</b>. ابدأ بهذه القيم، وإذا لم يكن سلسًا بعد — قلّل Render Distance بمقدار 2. وإذا كان سلسًا جدًا — يمكنك رفعه من جديد.",
+fps_note:"<b>كيف تفحص FPS بالطريقة الصحيحة:</b> قف في نفس المكان بالضبط، انتظر بضع ثوانٍ حتى تُحمَّل التشونكات، وعندها فقط انظر إلى الرقم. أثناء الركض إلى مكان جديد ينخفض FPS دائمًا — هذا ليس اختبارًا عادلًا. غيّر إعدادًا واحدًا في كل مرة وافحص من جديد في نفس المكان.",
+install_h:"كيف تثبّت، خطوة بخطوة",install_sub:"نفس الترتيب يعمل في الوضعين. في وضع E-LITE هناك خطوتان إضافيتان في النهاية.",
+s1h:"ثبّت Fabric لإصدارك",s1p:"في اللانشر اختر بروفايل Fabric لنفس إصدار Minecraft الذي تلعب به، وافتح اللعبة مرة واحدة حتى تُنشأ المجلدات.",
+s2h:"نزّل المودات من القائمة في الأعلى",s2p:"في كل صفحة في Modrinth اختر إصدار Minecraft الخاص بك و<b>Fabric</b>، ونزّل ملف <code>.jar</code>. لا تفتحه ولا تغيّر اسمه.",
+s3h:"ضع ملفات jar في مجلد mods",s3p:"كل ملفات <code>.jar</code> تدخل مجلد <code>mods</code> الخاص بالبروفايل. إذا كان هناك إصدار قديم لنفس المود — احذفه، حتى لا يكون هناك اثنان.",
+s4h:"ضع E-LITE في مجلد shaderpacks",s4p:"ملف E-LITE هو <code>.zip</code> — ضعه كما هو في مجلد <code>shaderpacks</code>. <b>لا</b> تفك ضغطه ولا تضعه في mods.",
+s5h:"فعّل الشيدر في اللعبة",s5p:"<b>Options ← Video Settings ← Shader Packs</b>، اختر E-LITE، ثم ادخل إعدادات الشيدر واختر بروفايل <b dir=ltr>Very Low</b>.",
+s6h:"افحص واضبط",s6p:"ادخل عالمًا، قف في مكان واحد، انتظر تحميل التشونكات وافحص FPS. ليس سلسًا؟ قلّل Render Distance بمقدار 2 وافحص من جديد في نفس المكان.",
+dont_h:"ما الذي يستحق — وما الذي لا تنزّله",dont_sub:"نصف مشاكل المودات تأتي من تنزيلات بلا فائدة أو مواقع مشبوهة.",
+good_h:"✅ يستحق",
+g1:"التنزيل فقط من <b>Modrinth</b> أو <b>CurseForge</b> — الصفحات الرسمية لكل مود.",
+g2:"التأكد أن كل مود يناسب بالضبط إصدار Minecraft الخاص بك وFabric.",
+g3:"إضافة مود واحد، فتح اللعبة، وعندها فقط إضافة التالي.",
+g4:"تحديث Sodium وIris <b>معًا</b> — يعملان كزوج.",
+g5:"حفظ نسخة احتياطية من العالم قبل تغيير المودات.",
+g6:"إغلاق تطبيقات الخلفية عندما يسخن الجهاز — الحرارة تخفض FPS.",
+bad_h:"⛔ لا تنزّل / لا تفعل",
+b1:"<b>OptiFine مع Sodium وIris</b> — لا يعملان معًا. اختر جانبًا واحدًا: هنا Sodium + Iris.",
+b2:"مودات من مواقع عشوائية تعد بـ «FPS x10» — بعضها فيه فيروسات.",
+b3:"إصداران لنفس المود في نفس المجلد.",
+b4:"شيدرز ثقيلة (BSL، Complementary على High وما شابه) على جهاز ضعيف — E-LITE وMakeUp صُنعا بالضبط لهذا.",
+b5:"ريسورس باكات بدقة عالية (128x فأكثر) إذا كان FPS مهمًا.",
+b6:"عشرات مودات «تحسين الأداء» دفعة واحدة — القائمة هنا تكفي.",
+fix_h:"شيء لا يعمل؟ حلول سريعة",fix_sub:"أكثر المشاكل شيوعًا مع الشيدرز الخفيفة ومودات الأداء، وحل كل واحدة.",
+f1q:"مربع أسود حول الشمس أو القمر في E-LITE",
+f1body:"<p>هذه مشكلة معروفة في E-LITE وMakeUp على بعض الأجهزة. لا حاجة لتبديل الشيدر.</p><p class=fix>الحل: في إعدادات الشيدر قلّل <code>Sun/Moon power</code> من <code>1.0</code> إلى <code>0.5</code>. يختفي المربع الأسود وتبدو الشمس طبيعية، مع توهج ناعم.</p>",
+f2q:"الشيدر يبدو تقريبًا مثل اللعبة العادية",
+f2body:"<p>على الأرجح دخل الشيدر وضع <b>fallback</b> — حُمِّل لكن التأثيرات مطفأة، مثلًا لأن البروفايل منخفض جدًا أو ينقص شيء في التثبيت. يحدث هذا مع شيدرز أخرى أيضًا، مثل Complementary Reimagined على أجهزة ضعيفة.</p><p class=fix>الحل: تأكد أن Iris وSodium محدّثان معًا، ارفع البروفايل خطوة واحدة (مثلًا من Very Low إلى Low)، وتأكد أن الشيدر مختار فعلًا في قائمة Shader Packs وليس على Off.</p>",
+f3q:"FPS منخفض مع الشيدر، خاصة قرب الماء أو مبانٍ كبيرة",
+f3body:"<p>الماء والزجاج وكثير من البلوكات حولك هي الأثقل على الشيدر. أولًا افحص بالطريقة الصحيحة: قف في مكان واحد وانتظر تحميل التشونكات.</p><p class=fix>الحل، بالترتيب: قلّل Render Distance بمقدار 2 ← أطفئ Waving plants في إعدادات الشيدر ← انزل إلى بروفايل Shadowless Low في MakeUp أو Very Low في E-LITE ← أغلق تطبيقات الخلفية إذا كان الجهاز ساخنًا.</p>",
+f4q:"اللعبة تنهار بعد أن أضفت مودًا",
+f4body:"<p>دائمًا تقريبًا إصدار غير مناسب: مود لإصدار Minecraft آخر، أو مود Forge/NeoForge داخل بروفايل Fabric.</p><p class=fix>الحل: أخرج آخر مود أضفته من مجلد <code>mods</code>، افتح اللعبة، ونزّل من جديد الإصدار الدقيق لإصدارك ولـ Fabric. ما زالت تنهار؟ أخرج المودات واحدًا واحدًا حتى تفتح اللعبة.</p>",
+f5q:"الشيدر لا يظهر في القائمة في اللعبة",
+f5body:"<p>ثلاثة أسباب شائعة: فُكّ ضغط الملف، أو هو في مجلد mods بدل shaderpacks، أو Iris غير مثبّت.</p><p class=fix>الحل: ملف <code>.zip</code> الخاص بـ E-LITE يجب أن يكون كما هو داخل <code>shaderpacks</code>، وIris + Sodium داخل <code>mods</code>. عندها اختره في Options ← Video Settings ← Shader Packs.</p>",
+f6q:"أي شيدر خفيف هو الأفضل لجهاز ضعيف؟",
+f6body:"<p>خياران جيدان: <b>E-LITE</b> ببروفايل <code>Very Low</code> — أجمل، مع تحديد أبيض للبلوك الذي تنظر إليه؛ أو <b>MakeUp - Ultra Fast</b> ببروفايل <code>Shadowless Low</code> مع إطفاء <code>Waving plants</code> — الأخف على الإطلاق.</p><p class=fix>ابدأ بـ E-LITE Very Low. ما زال غير سلس؟ انتقل إلى MakeUp Shadowless Low.</p>",
+copy_h:"القائمة للنسخ",copy_sub:"لإرسالها إلى صديق أو حفظها جانبًا. تتحدّث القائمة حسب الوضع الذي اخترته في الأعلى.",
+copy_btn:"📋 انسخ القائمة",copied:"تم النسخ! ✅",copy_manual:"لم ينجح النسخ — حدّد النص يدويًا",
+donate_h:"التبرعات قريبًا 💛",
+donate_p:"الموقع مجاني بالكامل وسيبقى مجانيًا. إذا ساعدك و<b>فقط إذا أردت</b>، قريبًا سيكون بالإمكان التبرع هنا للدعم — لا يوجد أي إلزام.",
+soon:"قريبًا",credit_card:"بطاقة ائتمان",
+donate_small:"ستُفعَّل أزرار التبرع هنا فور توفر رابط جاهز. في هذه الأثناء، المشاركة مع صديق تساعد بنفس القدر 🙂",
+footer:"دليل غير رسمي. Minecraft علامة تجارية لـ Mojang. كل المودات والشيدرز ملك لصانعيها وتُنزَّل من صفحاتهم الرسمية في Modrinth.",
+tag_must:"ضروري",tag_rec:"موصى به",tag_opt:"اختياري",tag_must_shader:"ضروري للشيدرز",tag_shader:"الشيدر نفسه",tag_alt:"بديل أخف",
+where:"يدخل مجلد {folder}",dl:"⬇ التنزيل من الصفحة الرسمية",
+name_bg:"تطبيقات الخلفية",val_close:"إغلاقها",val_sunmoon:"0.5 (إذا مربع أسود)",val_off_if:"Off (إذا غير سلس)",
+list_title_ns:"Minecraft FPS mods, no shaders (Fabric)",list_title_sh:"Minecraft FPS mods + E-LITE (Fabric)",
+list_download:"Download only from Modrinth, exact version + Fabric:",list_settings:"Settings ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Phone",list_black:"Black square around sun/moon? Set Sun/Moon power to 0.5",
+share_intro:"ساعدني فأشاركه 🙂\nMinecraft FPS Helper — دليل مودات FPS لماينكرافت، {mode}، {device}:\n\n",
+mode_ns:"بدون شيدرز",mode_sh:"مع E-LITE",dev_pc:"للكمبيوتر",dev_phone:"للهاتف",
+copied_share:"تم النسخ! الآن يمكنك اللصق في أي تطبيق ✅",copy_fail:"لم ينجح النسخ — جرّب زر المشاركة",sent:"أُرسل! 🎉"
+},why:{
+graphics_fast:"الإعداد الأكثر تأثيرًا بعد Render Distance. أوراق وماء أبسط.",
+rd_ns_pc:"ابدأ بـ 8. سلس؟ ارفعه. ليس سلسًا؟ انزل إلى 6.",
+sim_pc:"إلى أي مدى تحسب اللعبة الموبز والمزارع. أقل = عبء أقل.",
+clouds_fast:"الغيوم الجميلة تكلّف FPS. Off هو الأسرع.",
+particles_dec:"جسيمات أقل في المطر والانفجارات والمزارع.",
+entity_pc:"الموبز البعيدة لا تُرسم. يساعد في المزارع والقرى.",
+smooth:"الإضاءة الناعمة تكلّف أداءً على جهاز ضعيف.",
+biome_pc:"0 هو الأسرع، لكن انتقالات الألوان بين البايومات حادة.",
+vsync:"مطفأ = FPS غير محدود بالشاشة. إذا كان هناك تمزّق في الصورة، شغّله.",
+maxfps:"لفحص FPS. للعب الطويل يمكنك تحديده بمعدل الشاشة ضد الحرارة.",
+graphics_phone:"ضروري في الهاتف. Fancy ثقيل جدًا على أغلب الأجهزة.",
+rd_ns_phone:"أهم إعداد في الهاتف. ابدأ بـ 6 وارفعه فقط إذا كان سلسًا.",
+sim_phone:"حسابات أقل = حرارة أقل ولاق أقل.",
+clouds_off:"يوفّر FPS وبطارية.",
+particles_phone:"مهم خاصة قرب المزارع والماء.",
+entity_phone:"موبز أقل تُرسم من بعيد.",
+smooth_phone:"تحسين ملحوظ على GPU الهاتف.",
+biome0:"الأسرع.",
+maxfps_phone:"التحديد يمنع السخونة. هاتف ساخن يخفض FPS بنفسه.",
+bg_apps:"خاصة عندما يسخن الهاتف — حرارة = FPS أقل.",
+profile_pc:"ابدأ هنا. سلس جدًا؟ اصعد إلى Low.",
+rd_sh_pc:"مع شيدر انزل تشونكين عمّا عمل بدون شيدر.",
+graphics_shader:"الشيدر يصنع الجمال، لا حاجة لـ Fancy.",
+clouds_shader:"للشيدر غيومه الخاصة.",
+waving_pc:"نباتات تتمايل جميلة لكنها تكلّف FPS.",
+sunmoon:"حل المربع الأسود حول الشمس والقمر.",
+maxfps_shader:"يمكنك تحديده بمعدل الشاشة إذا سخن الكمبيوتر.",
+profile_phone:"في الهاتف لا تصعد فوق هذا في البداية.",
+rd_sh_phone:"مع شيدر في الهاتف هذا هو الفرق بين سلس ولاقي.",
+particles_min:"مهم قرب الماء والمزارع.",
+waving_phone:"توفير ملحوظ في الهاتف.",
+maxfps60:"يمنع سخونة تخفض FPS بعد بضع دقائق.",
+bg_apps_phone:"هاتف ساخن = FPS ينخفض. أغلق كل شيء قبل اللعب."
+},mods:{
+fabric:"الأساس الذي تحتاجه مودات أخرى لتعمل. بدونه بعض المودات ببساطة لن تُحمَّل.",
+sodium:"أهم مود للـ FPS. يستبدل محرك الرسم في اللعبة ويعطي التحسين الأكبر، خاصة على جهاز ضعيف.",
+lithium:"يسرّع منطق اللعبة: الموبز والفيزياء وتيكات البلوكات. يساعد أكثر في اللعب الفردي والمزارع.",
+ferrite:"يقلّل استهلاك ذاكرة اللعبة (RAM). تقطيعات أقل، خاصة مع مودات كثيرة.",
+entity:"لا يرسم الموبز والصناديق المختبئة خلف الجدران. تحسين كبير في المزارع والمخازن والقرى.",
+immediately:"يسرّع رسم النصوص واللافتات والواجهة. ملحوظ خاصة في لوبيات السيرفرات وأماكن فيها لافتات كثيرة.",
+moreculling:"طبقة توفير إضافية في رسم البلوكات وأوراق الأشجار. إذا رأيت غليتشات بصرية — هذا أول مود تُخرجه.",
+dynamic:"يقلّل استهلاك الموارد عندما تكون اللعبة في الخلفية أو مصغّرة. لا يرفع FPS أثناء اللعب، لكنه يوفّر بطارية وحرارة.",
+modmenu:"يعرض قائمة المودات داخل اللعبة ويتيح الوصول إلى إعداداتها. لا يحسّن FPS، لكنه يسهّل الضبط.",
+iris:"المود الذي يشغّل الشيدرز فوق Sodium. بدون Iris لا شيدرز — وحدّثه دائمًا مع Sodium.",
+elite:"شيدر خفيف مبني على MakeUp - Ultra Fast، لكنه أجمل. ابدأ ببروفايل Very Low. ملف zip — لا تفك ضغطه!",
+makeup:"إذا كان E-LITE ما زال ثقيلًا: MakeUp ببروفايل Shadowless Low مع إطفاء Waving plants هو الأخف على الإطلاق."
+}},
+fr:{ui:{
+meta_title:"Minecraft FPS Helper — mods et réglages FPS",
+meta_desc:"Minecraft FPS Helper — quels mods FPS télécharger sans shaders ou avec E-LITE, quels réglages utiliser sur PC et mobile, et les solutions aux problèmes courants.",
+lang_label:"🌐 Langue :",
+share_h:"Ça t'a aidé ? Partage-le à un ami 👾",
+share_p:"Un toucher ouvre les applis de partage de ton téléphone, comme sur YouTube. Ça envoie la liste de mods et les réglages — et si tu choisis en bas sans shaders / avec E-LITE et PC / mobile, le partage se met à jour selon ton choix.",
+share_btn:"📤 Partager à un ami",share_email:"✉️ E-mail",share_copy:"📋 Copier",
+hero_h:"Plus de <span class=pixel style=font-size:.82em>FPS</span>,<br>moins de lag.<br><span class=hl>Avec ou sans shaders.</span>",
+lede:"Une liste claire : quels mods télécharger sans shaders pour le maximum de FPS, quels mods il faut pour E-LITE, quels réglages mettre — et quoi ne jamais télécharger.",
+quick_mods:"Vers la liste de mods ↓",quick_settings:"Réglages",quick_fix:"Un problème ? Solutions",
+switch_q:"D'abord — comment tu joues ?",
+btn_noshader:"🚫 Sans shaders<small>Maximum de FPS, aspect normal du jeu</small>",
+btn_shader:"✨ Avec E-LITE<small>Un shader léger et joli, avec de bons FPS</small>",
+device_q:"Tu joues sur quoi ?",btn_pc:"💻 PC",btn_phone:"📱 Mobile",
+mods_title_ns:"Les mods qu'il te faut — sans shaders",mods_title_sh:"Les mods qu'il te faut — avec E-LITE",
+mods_sub:"Tous pour <b>Fabric</b>, tous gratuits, et télécharge-les uniquement sur <b>Modrinth</b> (les boutons ici y mènent). Important : chaque mod doit être exactement pour ta version de Minecraft et pour Fabric. Si un mod n'a pas de version pour la tienne — saute-le, ne force jamais une vieille version.",
+golden:"<b>La règle d'or :</b> ajoute les mods un par un et vérifie que le jeu s'ouvre. Si tu en ajoutes cinq d'un coup et que ça crash — tu ne sauras pas lequel est coupable.",
+shader_note:"<b>Remarque la différence :</b> les mods (fichiers <code dir=ltr>.jar</code>) vont dans le dossier <b dir=ltr>mods</b>. Le shader E-LITE est un fichier <code dir=ltr>.zip</code> et va dans le dossier <b dir=ltr>shaderpacks</b> — ne le dézippe pas !",
+settings_title_ns:"Réglages pour le maximum de FPS",settings_title_sh:"Réglages E-LITE pour de bons FPS",
+settings_sub:"Dans le jeu : <b>Options → Video Settings</b>. Commence avec ces valeurs, et si ce n'est toujours pas fluide — baisse Render Distance de 2. Si c'est très fluide — tu peux le remonter.",
+fps_note:"<b>Comment tester les FPS correctement :</b> reste exactement au même endroit, attends quelques secondes que les chunks chargent, et seulement ensuite regarde le chiffre. En courant vers un nouvel endroit, les FPS baissent toujours — ce n'est pas un test juste. Change un réglage à la fois et reteste au même endroit.",
+install_h:"Comment installer, étape par étape",install_sub:"Le même ordre marche pour les deux modes. Le mode E-LITE a deux étapes de plus à la fin.",
+s1h:"Installe Fabric pour ta version",s1p:"Dans ton launcher, choisis un profil Fabric pour la même version de Minecraft que celle où tu joues, et ouvre le jeu une fois pour créer les dossiers.",
+s2h:"Télécharge les mods de la liste ci-dessus",s2p:"Sur chaque page Modrinth, choisis ta version de Minecraft et <b>Fabric</b>, et télécharge le fichier <code>.jar</code>. Ne l'ouvre pas et ne le renomme pas.",
+s3h:"Mets les fichiers jar dans le dossier mods",s3p:"Tous les fichiers <code>.jar</code> vont dans le dossier <code>mods</code> du profil. S'il y a une vieille version du même mod — supprime-la, pour ne pas en avoir deux.",
+s4h:"Mets E-LITE dans le dossier shaderpacks",s4p:"Le fichier E-LITE est un <code>.zip</code> — mets-le tel quel dans le dossier <code>shaderpacks</code>. Ne le dézippe <b>pas</b> et ne le mets pas dans mods.",
+s5h:"Active le shader dans le jeu",s5p:"<b>Options → Video Settings → Shader Packs</b>, choisis E-LITE, puis entre dans les réglages du shader et choisis le profil <b dir=ltr>Very Low</b>.",
+s6h:"Teste et ajuste",s6p:"Entre dans un monde, reste à un endroit, attends que les chunks chargent et regarde les FPS. Pas fluide ? Baisse Render Distance de 2 et reteste au même endroit.",
+dont_h:"Ce qui vaut le coup — et quoi ne pas télécharger",dont_sub:"La moitié des problèmes de mods vient de téléchargements inutiles ou de sites douteux.",
+good_h:"✅ À faire",
+g1:"Télécharger uniquement sur <b>Modrinth</b> ou <b>CurseForge</b> — la page officielle de chaque mod.",
+g2:"Vérifier que chaque mod est exactement pour ta version de Minecraft et Fabric.",
+g3:"Ajouter un mod, ouvrir le jeu, et seulement ensuite ajouter le suivant.",
+g4:"Mettre à jour Sodium et Iris <b>ensemble</b> — ils travaillent en paire.",
+g5:"Sauvegarder ton monde avant de changer de mods.",
+g6:"Fermer les applis en arrière-plan quand l'appareil chauffe — la chaleur baisse les FPS.",
+bad_h:"⛔ À ne pas télécharger / ne pas faire",
+b1:"<b>OptiFine avec Sodium et Iris</b> — ils ne marchent pas ensemble. Choisis un camp : ici, c'est Sodium + Iris.",
+b2:"Des mods de sites au hasard qui promettent « FPS x10 » — certains ont des virus.",
+b3:"Deux versions du même mod dans le même dossier.",
+b4:"Des shaders lourds (BSL, Complementary en High, etc.) sur un appareil faible — E-LITE et MakeUp ont été faits exactement pour ça.",
+b5:"Des resource packs haute résolution (128x et plus) si les FPS comptent.",
+b6:"Des dizaines de mods « performance » d'un coup — la liste ici suffit.",
+fix_h:"Quelque chose ne marche pas ? Solutions rapides",fix_sub:"Les problèmes les plus courants avec les shaders légers et les mods de performance, et la solution pour chacun.",
+f1q:"Carré noir autour du soleil ou de la lune dans E-LITE",
+f1body:"<p>C'est un problème connu d'E-LITE et de MakeUp sur certains appareils. Pas besoin de changer de shader.</p><p class=fix>La solution : dans les réglages du shader, baisse <code>Sun/Moon power</code> de <code>1.0</code> à <code>0.5</code>. Le carré noir disparaît et le soleil a l'air normal, avec un doux halo.</p>",
+f2q:"Le shader ressemble presque au jeu normal",
+f2body:"<p>Le shader est sans doute passé en mode <b>fallback</b> — il a chargé mais les effets sont éteints, par exemple parce que le profil est trop bas ou qu'il manque quelque chose. Ça arrive aussi à d'autres shaders, comme Complementary Reimagined sur les appareils faibles.</p><p class=fix>La solution : vérifie qu'Iris et Sodium sont à jour ensemble, monte le profil d'un cran (par exemple de Very Low à Low), et assure-toi que le shader est bien choisi dans Shader Packs et pas sur Off.</p>",
+f3q:"FPS bas avec un shader, surtout près de l'eau ou de grandes constructions",
+f3body:"<p>L'eau, le verre et plein de blocs autour sont ce qu'il y a de plus lourd pour un shader. D'abord, teste correctement : reste à un endroit et attends que les chunks chargent.</p><p class=fix>La solution, dans l'ordre : baisse Render Distance de 2 → éteins Waving plants dans les réglages du shader → descends à Shadowless Low dans MakeUp ou Very Low dans E-LITE → ferme les applis en arrière-plan si l'appareil est chaud.</p>",
+f4q:"Le jeu crash après que j'ai ajouté un mod",
+f4body:"<p>Presque toujours une mauvaise version : un mod pour une autre version de Minecraft, ou un mod Forge/NeoForge dans un profil Fabric.</p><p class=fix>La solution : enlève le dernier mod ajouté du dossier <code>mods</code>, ouvre le jeu, et retélécharge la version exacte pour ton jeu et Fabric. Ça crash encore ? Enlève les mods un par un jusqu'à ce que le jeu s'ouvre.</p>",
+f5q:"Le shader n'apparaît pas dans la liste en jeu",
+f5body:"<p>Trois raisons courantes : le fichier a été dézippé, il est dans le dossier mods au lieu de shaderpacks, ou Iris n'est pas installé.</p><p class=fix>La solution : le fichier <code>.zip</code> d'E-LITE doit être tel quel dans <code>shaderpacks</code>, et Iris + Sodium dans <code>mods</code>. Ensuite, choisis-le dans Options → Video Settings → Shader Packs.</p>",
+f6q:"Quel shader léger est le meilleur pour un appareil faible ?",
+f6body:"<p>Deux bonnes options : <b>E-LITE</b> en profil <code>Very Low</code> — plus joli, avec un contour blanc sur le bloc que tu regardes ; ou <b>MakeUp - Ultra Fast</b> en <code>Shadowless Low</code> avec <code>Waving plants</code> éteint — le plus léger qui existe.</p><p class=fix>Commence avec E-LITE Very Low. Toujours pas fluide ? Passe à MakeUp Shadowless Low.</p>",
+copy_h:"La liste à copier",copy_sub:"Pour l'envoyer à un ami ou la garder de côté. La liste se met à jour selon le mode choisi ci-dessus.",
+copy_btn:"📋 Copier la liste",copied:"Copié ! ✅",copy_manual:"La copie a échoué — sélectionne le texte à la main",
+donate_h:"Dons bientôt 💛",
+donate_p:"Ce site est entièrement gratuit et le restera. S'il t'a aidé et <b>seulement si tu veux</b>, bientôt tu pourras donner ici pour le soutenir — il n'y a aucune obligation.",
+soon:"Bientôt",credit_card:"Carte bancaire",
+donate_small:"Les boutons de don s'activeront ici dès qu'un lien sera prêt. En attendant, partager à un ami aide tout autant 🙂",
+footer:"Guide non officiel. Minecraft est une marque de Mojang. Tous les mods et shaders appartiennent à leurs créateurs et se téléchargent depuis leurs pages officielles sur Modrinth.",
+tag_must:"Indispensable",tag_rec:"Recommandé",tag_opt:"Optionnel",tag_must_shader:"Indispensable pour shaders",tag_shader:"Le shader",tag_alt:"Alternative plus légère",
+where:"Va dans le dossier {folder}",dl:"⬇ Télécharger depuis la page officielle",
+name_bg:"Applis en arrière-plan",val_close:"Les fermer",val_sunmoon:"0.5 (si carré noir)",val_off_if:"Off (si pas fluide)",
+list_title_ns:"Mods FPS pour Minecraft, sans shaders (Fabric)",list_title_sh:"Mods FPS pour Minecraft + E-LITE (Fabric)",
+list_download:"Télécharge uniquement sur Modrinth, version exacte + Fabric :",list_settings:"Réglages ({device}) :",
+list_dev_pc:"PC",list_dev_phone:"Mobile",list_black:"Carré noir autour du soleil/de la lune ? Mets Sun/Moon power à 0.5",
+share_intro:"Ça m'a aidé, alors je partage 🙂\nMinecraft FPS Helper — guide de mods FPS pour Minecraft, {mode}, {device} :\n\n",
+mode_ns:"sans shaders",mode_sh:"avec E-LITE",dev_pc:"pour PC",dev_phone:"pour mobile",
+copied_share:"Copié ! Tu peux maintenant le coller dans n'importe quelle appli ✅",copy_fail:"La copie a échoué — essaie le bouton de partage",sent:"Envoyé ! 🎉"
+},why:{
+graphics_fast:"Le réglage qui compte le plus après Render Distance. Feuilles et eau plus simples.",
+rd_ns_pc:"Commence à 8. Fluide ? Monte. Pas fluide ? Descends à 6.",
+sim_pc:"Jusqu'où le jeu calcule mobs et fermes. Plus bas = moins de charge.",
+clouds_fast:"Les beaux nuages coûtent des FPS. Off est le plus rapide.",
+particles_dec:"Moins de particules sous la pluie, dans les explosions et les fermes.",
+entity_pc:"Les mobs lointains ne sont pas dessinés. Aide dans les fermes et villages.",
+smooth:"La lumière douce coûte des performances sur un appareil faible.",
+biome_pc:"0 est le plus rapide, mais les changements de couleur entre biomes sont brusques.",
+vsync:"Éteint = FPS non limités par l'écran. Si l'image se déchire, allume-le.",
+maxfps:"Pour tester les FPS. Pour les longues sessions, tu peux le limiter à ton écran contre la chaleur.",
+graphics_phone:"Indispensable sur mobile. Fancy est trop lourd pour la plupart des appareils.",
+rd_ns_phone:"Le réglage le plus important sur mobile. Commence à 6, monte seulement si c'est fluide.",
+sim_phone:"Moins de calculs = moins de chaleur et moins de lag.",
+clouds_off:"Économise FPS et batterie.",
+particles_phone:"Surtout important près des fermes et de l'eau.",
+entity_phone:"Moins de mobs dessinés de loin.",
+smooth_phone:"Un gain bien visible sur le GPU du mobile.",
+biome0:"Le plus rapide.",
+maxfps_phone:"Limiter évite la chauffe. Un mobile chaud baisse les FPS tout seul.",
+bg_apps:"Surtout quand le mobile chauffe — chaleur = moins de FPS.",
+profile_pc:"Commence ici. Très fluide ? Monte à Low.",
+rd_sh_pc:"Avec un shader, descends de 2 chunks par rapport à ce qui marchait sans shader.",
+graphics_shader:"Le shader fait la beauté, pas besoin de Fancy.",
+clouds_shader:"Le shader a ses propres nuages.",
+waving_pc:"Les plantes qui bougent sont jolies mais coûtent des FPS.",
+sunmoon:"La solution au carré noir autour du soleil et de la lune.",
+maxfps_shader:"Tu peux le limiter à ton écran si le PC chauffe.",
+profile_phone:"Sur mobile, ne monte pas au-dessus au début.",
+rd_sh_phone:"Avec un shader sur mobile, c'est la différence entre fluide et lag.",
+particles_min:"Important près de l'eau et des fermes.",
+waving_phone:"Une économie bien visible sur mobile.",
+maxfps60:"Évite la chauffe qui fait chuter les FPS après quelques minutes.",
+bg_apps_phone:"Mobile chaud = FPS qui chutent. Ferme tout avant de jouer."
+},mods:{
+fabric:"La base dont les autres mods ont besoin pour marcher. Sans ça, certains mods ne chargeront tout simplement pas.",
+sodium:"Le mod FPS le plus important. Remplace le moteur de rendu du jeu et donne le plus gros gain, surtout sur un appareil faible.",
+lithium:"Accélère la logique du jeu : mobs, physique et ticks de blocs. Aide surtout en solo et dans les fermes.",
+ferrite:"Baisse l'utilisation de mémoire (RAM) du jeu. Moins de saccades, surtout avec beaucoup de mods.",
+entity:"Ne dessine pas les mobs et coffres cachés derrière les murs. Un gros gain dans les fermes, stockages et villages.",
+immediately:"Accélère le dessin du texte, des panneaux et de l'interface. Visible dans les lobbys de serveurs et les endroits avec plein de panneaux.",
+moreculling:"Une couche d'économie de plus dans le dessin des blocs et des feuilles. Si tu vois des glitchs visuels — c'est le premier mod à enlever.",
+dynamic:"Baisse la consommation quand le jeu est en arrière-plan ou réduit. Ne monte pas les FPS en jouant, mais économise batterie et chaleur.",
+modmenu:"Affiche la liste des mods en jeu et donne accès à leurs réglages. N'améliore pas les FPS, mais facilite les ajustements.",
+iris:"Le mod qui fait tourner les shaders par-dessus Sodium. Sans Iris, pas de shaders — et mets-le toujours à jour avec Sodium.",
+elite:"Un shader léger basé sur MakeUp - Ultra Fast, mais plus joli. Commence en profil Very Low. Fichier zip — ne le dézippe pas !",
+makeup:"Si E-LITE est encore lourd : MakeUp en Shadowless Low avec Waving plants éteint est le plus léger qui existe."
+}},
+de:{ui:{
+meta_title:"Minecraft FPS Helper — FPS-Mods & Einstellungen",
+meta_desc:"Minecraft FPS Helper — welche FPS-Mods du ohne Shader oder mit E-LITE herunterladen solltest, welche Einstellungen für PC und Handy, und Lösungen für häufige Probleme.",
+lang_label:"🌐 Sprache:",
+share_h:"Geholfen? Teile es mit einem Freund 👾",
+share_p:"Ein Tippen öffnet die Teilen-Apps deines Handys, wie bei YouTube. Gesendet werden die Mod-Liste und die Einstellungen — und wenn du unten ohne Shader / mit E-LITE und PC / Handy wählst, passt sich das Teilen deiner Wahl an.",
+share_btn:"📤 Mit einem Freund teilen",share_email:"✉️ E-Mail",share_copy:"📋 Kopieren",
+hero_h:"Mehr <span class=pixel style=font-size:.82em>FPS</span>,<br>weniger Lag.<br><span class=hl>Mit oder ohne Shader.</span>",
+lede:"Eine klare Liste: welche Mods du ohne Shader für maximale FPS herunterladen solltest, welche Mods du für E-LITE brauchst, welche Einstellungen — und was du nie herunterladen solltest.",
+quick_mods:"Zur Mod-Liste ↓",quick_settings:"Einstellungen",quick_fix:"Problem? Lösungen",
+switch_q:"Zuerst — wie spielst du?",
+btn_noshader:"🚫 Ohne Shader<small>Maximale FPS, normaler Spiel-Look</small>",
+btn_shader:"✨ Mit E-LITE<small>Ein leichter, hübscher Shader, trotzdem gute FPS</small>",
+device_q:"Worauf spielst du?",btn_pc:"💻 PC",btn_phone:"📱 Handy",
+mods_title_ns:"Die Mods, die du brauchst — ohne Shader",mods_title_sh:"Die Mods, die du brauchst — mit E-LITE",
+mods_sub:"Alle für <b>Fabric</b>, alle kostenlos, und lade sie nur von <b>Modrinth</b> herunter (die Buttons hier führen dorthin). Wichtig: Jede Mod muss genau zu deiner Minecraft-Version und Fabric passen. Hat eine Mod keine Version für deine — überspring sie einfach, erzwinge nie eine alte Version.",
+golden:"<b>Die goldene Regel:</b> Füge Mods eine nach der anderen hinzu und prüfe, ob das Spiel startet. Fügst du fünf auf einmal hinzu und es stürzt ab — weißt du nicht, welche schuld ist.",
+shader_note:"<b>Achte auf den Unterschied:</b> Mods (<code dir=ltr>.jar</code>-Dateien) kommen in den <b dir=ltr>mods</b>-Ordner. Der E-LITE-Shader ist eine <code dir=ltr>.zip</code>-Datei und kommt in den <b dir=ltr>shaderpacks</b>-Ordner — nicht entpacken!",
+settings_title_ns:"Einstellungen für maximale FPS",settings_title_sh:"E-LITE-Einstellungen für gute FPS",
+settings_sub:"Im Spiel: <b>Options → Video Settings</b>. Starte mit diesen Werten, und wenn es immer noch nicht flüssig ist — senke Render Distance um 2. Ist es sehr flüssig — kannst du sie wieder erhöhen.",
+fps_note:"<b>So testest du FPS richtig:</b> Bleib genau an derselben Stelle stehen, warte ein paar Sekunden, bis die Chunks geladen sind, und schau erst dann auf die Zahl. Beim Rennen an einen neuen Ort fallen die FPS immer — das ist kein fairer Test. Ändere eine Einstellung nach der anderen und teste wieder an derselben Stelle.",
+install_h:"So installierst du, Schritt für Schritt",install_sub:"Dieselbe Reihenfolge funktioniert für beide Modi. Der E-LITE-Modus hat am Ende zwei zusätzliche Schritte.",
+s1h:"Installiere Fabric für deine Version",s1p:"Wähle im Launcher ein Fabric-Profil für dieselbe Minecraft-Version, die du spielst, und öffne das Spiel einmal, damit die Ordner erstellt werden.",
+s2h:"Lade die Mods aus der Liste oben herunter",s2p:"Wähle auf jeder Modrinth-Seite deine Minecraft-Version und <b>Fabric</b> und lade die <code>.jar</code>-Datei herunter. Öffne sie nicht und benenne sie nicht um.",
+s3h:"Lege die jar-Dateien in den mods-Ordner",s3p:"Alle <code>.jar</code>-Dateien kommen in den <code>mods</code>-Ordner des Profils. Liegt dort eine alte Version derselben Mod — lösche sie, damit es nicht zwei sind.",
+s4h:"Lege E-LITE in den shaderpacks-Ordner",s4p:"Die E-LITE-Datei ist eine <code>.zip</code> — lege sie so, wie sie ist, in den <code>shaderpacks</code>-Ordner. Entpacke sie <b>nicht</b> und lege sie nicht in mods.",
+s5h:"Schalte den Shader im Spiel ein",s5p:"<b>Options → Video Settings → Shader Packs</b>, wähle E-LITE, gehe dann in die Shader-Einstellungen und wähle das <b dir=ltr>Very Low</b>-Profil.",
+s6h:"Teste und feintune",s6p:"Geh in eine Welt, bleib an einer Stelle stehen, warte, bis die Chunks geladen sind, und prüfe die FPS. Nicht flüssig? Senke Render Distance um 2 und teste wieder an derselben Stelle.",
+dont_h:"Was sich lohnt — und was du nicht herunterladen solltest",dont_sub:"Die Hälfte aller Mod-Probleme kommt von unnötigen Downloads oder dubiosen Seiten.",
+good_h:"✅ Lohnt sich",
+g1:"Nur von <b>Modrinth</b> oder <b>CurseForge</b> herunterladen — den offiziellen Seiten jeder Mod.",
+g2:"Prüfen, dass jede Mod genau zu deiner Minecraft-Version und Fabric passt.",
+g3:"Eine Mod hinzufügen, Spiel öffnen, und erst dann die nächste hinzufügen.",
+g4:"Sodium und Iris <b>zusammen</b> aktualisieren — sie arbeiten als Paar.",
+g5:"Vor dem Wechseln von Mods eine Sicherung deiner Welt speichern.",
+g6:"Hintergrund-Apps schließen, wenn das Gerät heiß wird — Hitze senkt die FPS.",
+bad_h:"⛔ Nicht herunterladen / nicht tun",
+b1:"<b>OptiFine zusammen mit Sodium und Iris</b> — sie funktionieren nicht zusammen. Wähle eine Seite: Hier ist es Sodium + Iris.",
+b2:"Mods von zufälligen Seiten, die „FPS x10“ versprechen — manche haben Viren.",
+b3:"Zwei Versionen derselben Mod im selben Ordner.",
+b4:"Schwere Shader (BSL, Complementary auf High usw.) auf einem schwachen Gerät — E-LITE und MakeUp wurden genau dafür gemacht.",
+b5:"Resource Packs in hoher Auflösung (128x und mehr), wenn FPS wichtig sind.",
+b6:"Dutzende „Performance“-Mods auf einmal — die Liste hier reicht.",
+fix_h:"Etwas funktioniert nicht? Schnelle Lösungen",fix_sub:"Die häufigsten Probleme mit leichten Shadern und Performance-Mods, und die Lösung für jedes.",
+f1q:"Schwarzes Quadrat um Sonne oder Mond in E-LITE",
+f1body:"<p>Das ist ein bekanntes Problem von E-LITE und MakeUp auf manchen Geräten. Du musst den Shader nicht wechseln.</p><p class=fix>Die Lösung: Senke in den Shader-Einstellungen <code>Sun/Moon power</code> von <code>1.0</code> auf <code>0.5</code>. Das schwarze Quadrat verschwindet und die Sonne sieht normal aus, mit weichem Leuchten.</p>",
+f2q:"Der Shader sieht fast wie das normale Spiel aus",
+f2body:"<p>Der Shader ist wahrscheinlich in den <b>Fallback</b>-Modus gegangen — er wurde geladen, aber die Effekte sind aus, zum Beispiel weil das Profil zu niedrig ist oder etwas bei der Installation fehlt. Das passiert auch bei anderen Shadern, wie Complementary Reimagined auf schwachen Geräten.</p><p class=fix>Die Lösung: Prüfe, ob Iris und Sodium zusammen aktualisiert sind, erhöhe das Profil um einen Schritt (zum Beispiel von Very Low auf Low) und stelle sicher, dass der Shader in Shader Packs wirklich ausgewählt ist und nicht auf Off steht.</p>",
+f3q:"Niedrige FPS mit Shader, besonders bei Wasser oder großen Bauten",
+f3body:"<p>Wasser, Glas und viele Blöcke rundherum sind das Schwerste für einen Shader. Teste zuerst richtig: Bleib an einer Stelle stehen und warte, bis die Chunks geladen sind.</p><p class=fix>Die Lösung, der Reihe nach: Render Distance um 2 senken → Waving plants in den Shader-Einstellungen ausschalten → auf Shadowless Low in MakeUp oder Very Low in E-LITE heruntergehen → Hintergrund-Apps schließen, wenn das Gerät heiß ist.</p>",
+f4q:"Das Spiel stürzt ab, nachdem ich eine Mod hinzugefügt habe",
+f4body:"<p>Fast immer eine falsche Version: eine Mod für eine andere Minecraft-Version oder eine Forge/NeoForge-Mod in einem Fabric-Profil.</p><p class=fix>Die Lösung: Nimm die zuletzt hinzugefügte Mod aus dem <code>mods</code>-Ordner, öffne das Spiel und lade die genaue Version für dein Spiel und Fabric neu herunter. Stürzt es immer noch ab? Nimm Mods eine nach der anderen heraus, bis das Spiel startet.</p>",
+f5q:"Der Shader taucht in der Liste im Spiel nicht auf",
+f5body:"<p>Drei häufige Gründe: Die Datei wurde entpackt, sie liegt im mods-Ordner statt in shaderpacks, oder Iris ist nicht installiert.</p><p class=fix>Die Lösung: Die <code>.zip</code>-Datei von E-LITE muss so, wie sie ist, in <code>shaderpacks</code> liegen, und Iris + Sodium in <code>mods</code>. Wähle ihn dann in Options → Video Settings → Shader Packs aus.</p>",
+f6q:"Welcher leichte Shader ist am besten für ein schwaches Gerät?",
+f6body:"<p>Zwei gute Optionen: <b>E-LITE</b> im <code>Very Low</code>-Profil — hübscher, mit weißer Markierung auf dem Block, den du anschaust; oder <b>MakeUp - Ultra Fast</b> im <code>Shadowless Low</code>-Profil mit ausgeschaltetem <code>Waving plants</code> — der leichteste überhaupt.</p><p class=fix>Starte mit E-LITE Very Low. Immer noch nicht flüssig? Wechsle zu MakeUp Shadowless Low.</p>",
+copy_h:"Die Liste zum Kopieren",copy_sub:"Um sie einem Freund zu schicken oder beiseitezulegen. Die Liste passt sich dem oben gewählten Modus an.",
+copy_btn:"📋 Liste kopieren",copied:"Kopiert! ✅",copy_manual:"Kopieren fehlgeschlagen — markiere den Text von Hand",
+donate_h:"Spenden bald 💛",
+donate_p:"Die Seite ist komplett kostenlos und bleibt kostenlos. Wenn sie dir geholfen hat und <b>nur wenn du willst</b>, kannst du hier bald spenden, um sie zu unterstützen — es gibt keinerlei Pflicht.",
+soon:"Bald",credit_card:"Kreditkarte",
+donate_small:"Die Spenden-Buttons werden hier aktiviert, sobald ein Link bereit ist. Bis dahin hilft Teilen mit einem Freund genauso 🙂",
+footer:"Inoffizieller Guide. Minecraft ist eine Marke von Mojang. Alle Mods und Shader gehören ihren Erstellern und werden von ihren offiziellen Seiten auf Modrinth heruntergeladen.",
+tag_must:"Pflicht",tag_rec:"Empfohlen",tag_opt:"Optional",tag_must_shader:"Pflicht für Shader",tag_shader:"Der Shader selbst",tag_alt:"Leichtere Alternative",
+where:"Kommt in den {folder}-Ordner",dl:"⬇ Von der offiziellen Seite herunterladen",
+name_bg:"Hintergrund-Apps",val_close:"Schließen",val_sunmoon:"0.5 (wenn schwarzes Quadrat)",val_off_if:"Off (wenn nicht flüssig)",
+list_title_ns:"Minecraft FPS-Mods, ohne Shader (Fabric)",list_title_sh:"Minecraft FPS-Mods + E-LITE (Fabric)",
+list_download:"Lade nur von Modrinth herunter, genaue Version + Fabric:",list_settings:"Einstellungen ({device}):",
+list_dev_pc:"PC",list_dev_phone:"Handy",list_black:"Schwarzes Quadrat um Sonne/Mond? Stelle Sun/Moon power auf 0.5",
+share_intro:"Hat mir geholfen, also teile ich es 🙂\nMinecraft FPS Helper — Guide für Minecraft FPS-Mods, {mode}, {device}:\n\n",
+mode_ns:"ohne Shader",mode_sh:"mit E-LITE",dev_pc:"für PC",dev_phone:"fürs Handy",
+copied_share:"Kopiert! Jetzt kannst du es in jede App einfügen ✅",copy_fail:"Kopieren fehlgeschlagen — versuch den Teilen-Button",sent:"Gesendet! 🎉"
+},why:{
+graphics_fast:"Die einflussreichste Einstellung nach Render Distance. Einfachere Blätter und Wasser.",
+rd_ns_pc:"Starte bei 8. Flüssig? Erhöhen. Nicht flüssig? Runter auf 6.",
+sim_pc:"Wie weit das Spiel Mobs und Farmen berechnet. Niedriger = weniger Last.",
+clouds_fast:"Schöne Wolken kosten FPS. Off ist am schnellsten.",
+particles_dec:"Weniger Partikel bei Regen, Explosionen und Farmen.",
+entity_pc:"Ferne Mobs werden nicht gezeichnet. Hilft bei Farmen und Dörfern.",
+smooth:"Weiches Licht kostet Leistung auf einem schwachen Gerät.",
+biome_pc:"0 ist am schnellsten, aber Farbwechsel zwischen Biomen sind hart.",
+vsync:"Aus = FPS nicht durch den Bildschirm begrenzt. Wenn das Bild reißt, einschalten.",
+maxfps:"Zum FPS-Testen. Für langes Spielen kannst du es gegen Hitze auf die Bildschirmrate begrenzen.",
+graphics_phone:"Pflicht auf dem Handy. Fancy ist für die meisten Geräte zu schwer.",
+rd_ns_phone:"Die wichtigste Handy-Einstellung. Starte bei 6, erhöhe nur, wenn es flüssig ist.",
+sim_phone:"Weniger Berechnungen = weniger Hitze und weniger Lag.",
+clouds_off:"Spart FPS und Akku.",
+particles_phone:"Besonders wichtig bei Farmen und Wasser.",
+entity_phone:"Weniger Mobs werden aus der Ferne gezeichnet.",
+smooth_phone:"Ein spürbarer Gewinn auf einer Handy-GPU.",
+biome0:"Am schnellsten.",
+maxfps_phone:"Eine Begrenzung verhindert Hitze. Ein heißes Handy senkt die FPS selbst.",
+bg_apps:"Besonders, wenn das Handy heiß wird — Hitze = weniger FPS.",
+profile_pc:"Starte hier. Sehr flüssig? Rauf auf Low.",
+rd_sh_pc:"Mit Shader geh 2 Chunks unter das, was ohne Shader funktioniert hat.",
+graphics_shader:"Der Shader macht die Schönheit, Fancy ist nicht nötig.",
+clouds_shader:"Der Shader hat seine eigenen Wolken.",
+waving_pc:"Winkende Pflanzen sind hübsch, kosten aber FPS.",
+sunmoon:"Die Lösung für das schwarze Quadrat um Sonne und Mond.",
+maxfps_shader:"Du kannst es auf die Bildschirmrate begrenzen, wenn der PC heiß wird.",
+profile_phone:"Geh auf dem Handy am Anfang nicht darüber.",
+rd_sh_phone:"Mit Shader auf dem Handy ist das der Unterschied zwischen flüssig und laggy.",
+particles_min:"Wichtig bei Wasser und Farmen.",
+waving_phone:"Eine spürbare Ersparnis auf dem Handy.",
+maxfps60:"Verhindert Hitze, die nach ein paar Minuten die FPS senkt.",
+bg_apps_phone:"Heißes Handy = FPS fallen. Schließe alles vor dem Spielen."
+},mods:{
+fabric:"Die Basis, die andere Mods zum Funktionieren brauchen. Ohne sie laden manche Mods einfach nicht.",
+sodium:"Die wichtigste FPS-Mod. Ersetzt die Render-Engine des Spiels und bringt den größten Gewinn, besonders auf einem schwachen Gerät.",
+lithium:"Beschleunigt die Spiellogik: Mobs, Physik und Block-Ticks. Hilft am meisten im Einzelspieler und bei Farmen.",
+ferrite:"Senkt den Speicherverbrauch (RAM) des Spiels. Weniger Ruckler, besonders mit vielen Mods.",
+entity:"Zeichnet keine Mobs und Truhen, die sich hinter Wänden verstecken. Ein großer Gewinn bei Farmen, Lagern und Dörfern.",
+immediately:"Beschleunigt das Zeichnen von Text, Schildern und Oberfläche. Spürbar in Server-Lobbys und an Orten mit vielen Schildern.",
+moreculling:"Eine weitere Sparschicht beim Zeichnen von Blöcken und Blättern. Siehst du visuelle Glitches — ist das die erste Mod, die rausfliegt.",
+dynamic:"Senkt den Ressourcenverbrauch, wenn das Spiel im Hintergrund oder minimiert ist. Erhöht die FPS beim Spielen nicht, spart aber Akku und Hitze.",
+modmenu:"Zeigt die Mod-Liste im Spiel und gibt Zugang zu ihren Einstellungen. Verbessert die FPS nicht, erleichtert aber das Einstellen.",
+iris:"Die Mod, die Shader über Sodium laufen lässt. Ohne Iris keine Shader — und aktualisiere sie immer zusammen mit Sodium.",
+elite:"Ein leichter Shader auf Basis von MakeUp - Ultra Fast, aber hübscher. Starte im Very-Low-Profil. Zip-Datei — nicht entpacken!",
+makeup:"Wenn E-LITE immer noch schwer ist: MakeUp im Shadowless-Low-Profil mit ausgeschaltetem Waving plants ist der leichteste überhaupt."
+}}
+};
+
+var BASE_MODS = [
+  {id:"fabric",name:"Fabric API",tag:"must",where:"mods",url:"https://modrinth.com/mod/fabric-api"},
+  {id:"sodium",name:"Sodium",tag:"must",where:"mods",url:"https://modrinth.com/mod/sodium"},
+  {id:"lithium",name:"Lithium",tag:"must",where:"mods",url:"https://modrinth.com/mod/lithium"},
+  {id:"ferrite",name:"FerriteCore",tag:"must",where:"mods",url:"https://modrinth.com/mod/ferrite-core"},
+  {id:"entity",name:"EntityCulling",tag:"rec",where:"mods",url:"https://modrinth.com/mod/entityculling"},
+  {id:"immediately",name:"ImmediatelyFast",tag:"rec",where:"mods",url:"https://modrinth.com/mod/immediatelyfast"},
+  {id:"moreculling",name:"More Culling",tag:"rec",where:"mods",url:"https://modrinth.com/mod/moreculling"},
+  {id:"dynamic",name:"Dynamic FPS",tag:"opt",where:"mods",url:"https://modrinth.com/mod/dynamic-fps"},
+  {id:"modmenu",name:"Mod Menu",tag:"opt",where:"mods",url:"https://modrinth.com/mod/modmenu"}
+];
+var SHADER_MODS = [
+  {id:"iris",name:"Iris Shaders",tag:"must_shader",where:"mods",url:"https://irisshaders.dev/"},
+  {id:"elite",name:"E-LITE shaders",tag:"shader",where:"shaderpacks",url:"https://modrinth.com/shader/lite-shaders"},
+  {id:"makeup",name:"MakeUp - Ultra Fast",tag:"alt",where:"shaderpacks",url:"https://modrinth.com/shader/makeup-ultra-fast-shaders"}
+];
+var SETTINGS = {
+  noshader: {
+    pc: [
+      ["Graphics","Fast","graphics_fast"],
+      ["Render Distance","8–12 chunks","rd_ns_pc"],
+      ["Simulation Distance","5–6 chunks","sim_pc"],
+      ["Clouds","Fast / Off","clouds_fast"],
+      ["Particles","Decreased","particles_dec"],
+      ["Entity Distance","50–75%","entity_pc"],
+      ["Smooth Lighting","Off / Minimum","smooth"],
+      ["Biome Blend","0–3","biome_pc"],
+      ["VSync","Off","vsync"],
+      ["Max Framerate","Unlimited","maxfps"]
+    ],
+    phone: [
+      ["Graphics","Fast","graphics_phone"],
+      ["Render Distance","6–8 chunks","rd_ns_phone"],
+      ["Simulation Distance","4–5 chunks","sim_phone"],
+      ["Clouds","Off","clouds_off"],
+      ["Particles","Minimal / Decreased","particles_phone"],
+      ["Entity Distance","50%","entity_phone"],
+      ["Smooth Lighting","Off","smooth_phone"],
+      ["Biome Blend","0","biome0"],
+      ["Max Framerate","60–90 FPS","maxfps_phone"],
+      ["@name_bg","@val_close","bg_apps"]
+    ]
+  },
+  shader: {
+    pc: [
+      ["Shader Profile (E-LITE)","Very Low","profile_pc"],
+      ["Render Distance","6–10 chunks","rd_sh_pc"],
+      ["Simulation Distance","5–6 chunks","sim_pc"],
+      ["Graphics","Fast","graphics_shader"],
+      ["Clouds","Off","clouds_shader"],
+      ["Particles","Decreased","particles_dec"],
+      ["Waving plants","@val_off_if","waving_pc"],
+      ["Sun/Moon power","@val_sunmoon","sunmoon"],
+      ["VSync","Off","vsync"],
+      ["Max Framerate","Unlimited","maxfps_shader"]
+    ],
+    phone: [
+      ["Shader Profile (E-LITE)","Very Low","profile_phone"],
+      ["Render Distance","5–7 chunks","rd_sh_phone"],
+      ["Simulation Distance","4–5 chunks","sim_phone"],
+      ["Graphics","Fast","graphics_phone"],
+      ["Clouds","Off","clouds_shader"],
+      ["Particles","Minimal","particles_min"],
+      ["Waving plants","Off","waving_phone"],
+      ["Sun/Moon power","@val_sunmoon","sunmoon"],
+      ["Max Framerate","60 FPS","maxfps60"],
+      ["@name_bg","@val_close","bg_apps_phone"]
+    ]
+  }
+};
+
+var mode = "noshader", device = "pc", lang = "he";
+
+function t(key){
+  var v = I18N[lang] && I18N[lang].ui[key];
+  if(v === undefined) v = I18N.he.ui[key];
+  return v === undefined ? key : v;
+}
+function whyText(key){
+  var v = I18N[lang] && I18N[lang].why[key];
+  if(v === undefined) v = I18N.he.why[key];
+  return v === undefined ? "" : v;
+}
+function modDesc(id){
+  var v = I18N[lang] && I18N[lang].mods[id];
+  if(v === undefined) v = I18N.he.mods[id];
+  return v === undefined ? "" : v;
+}
+function resolve(s){ return s.charAt(0) === "@" ? t(s.slice(1)) : s; }
+
+function modsForMode(){
+  if(mode === "shader"){
+    var list = BASE_MODS.slice();
+    list.splice(2, 0, SHADER_MODS[0]);
+    return list.concat([SHADER_MODS[1], SHADER_MODS[2]]);
+  }
+  return BASE_MODS.slice();
+}
+
+function renderMods(){
+  var grid = document.getElementById("modGrid");
+  grid.innerHTML = "";
+  modsForMode().forEach(function(m){
+    var card = document.createElement("article");
+    card.className = "mod";
+    var tagClass = (m.tag === "must" || m.tag === "must_shader") ? "must"
+      : m.tag === "rec" ? "rec" : m.tag === "shader" ? "shader" : "opt";
+    card.innerHTML =
+      '<div class="top"><h3>' + m.name + '</h3><span class="tag ' + tagClass + '">' + t("tag_" + m.tag) + '</span></div>' +
+      '<p>' + modDesc(m.id) + '</p>' +
+      '<div class="where">' + t("where").replace("{folder}", "<code>" + m.where + "</code>") + '</div>' +
+      '<a class="dl" href="' + m.url + '" target="_blank" rel="noopener">' + t("dl") + '</a>';
+    grid.appendChild(card);
+  });
+  document.getElementById("modsTitle").textContent =
+    mode === "shader" ? t("mods_title_sh") : t("mods_title_ns");
+  document.getElementById("shaderNote").classList.toggle("hidden", mode !== "shader");
+  document.querySelectorAll(".shader-only").forEach(function(el){
+    el.classList.toggle("hidden", mode !== "shader");
+  });
+}
+
+function renderSettings(){
+  var box = document.getElementById("settingsBox");
+  box.innerHTML = "";
+  SETTINGS[mode][device].forEach(function(row){
+    var div = document.createElement("div");
+    div.className = "setrow";
+    var nameHtml = row[0].charAt(0) === "@"
+      ? resolve(row[0])
+      : '<span class="en">' + row[0] + '</span>';
+    div.innerHTML =
+      '<div class="name">' + nameHtml + '</div>' +
+      '<div class="val">' + resolve(row[1]) + '</div>' +
+      '<div class="why">' + whyText(row[2]) + '</div>';
+    box.appendChild(div);
+  });
+  document.getElementById("settingsTitle").textContent =
+    mode === "shader" ? t("settings_title_sh") : t("settings_title_ns");
+  document.getElementById("fpsTag").textContent = mode === "shader" ? "E-LITE: ON" : "FPS: MAX";
+}
+
+function buildListText(){
+  var lines = [];
+  lines.push(mode === "shader" ? t("list_title_sh") : t("list_title_ns"));
+  lines.push(t("list_download"));
+  lines.push("");
+  modsForMode().forEach(function(m){
+    lines.push("- " + m.name + " — " + t("where").replace("{folder}", m.where));
+    lines.push("  " + m.url);
+  });
+  lines.push("");
+  lines.push(t("list_settings").replace("{device}",
+    device === "pc" ? t("list_dev_pc") : t("list_dev_phone")));
+  SETTINGS[mode][device].forEach(function(row){
+    lines.push("- " + resolve(row[0]) + ": " + resolve(row[1]));
+  });
+  if(mode === "shader"){
+    lines.push("");
+    lines.push(t("list_black"));
+  }
+  return lines.join("\n");
+}
+
+function renderCopy(){
+  document.getElementById("copyBox").textContent = buildListText();
+}
+
+function shareMessage(){
+  return t("share_intro")
+      .replace("{mode}", mode === "shader" ? t("mode_sh") : t("mode_ns"))
+      .replace("{device}", device === "pc" ? t("dev_pc") : t("dev_phone"))
+    + buildListText();
+}
+
+function setShareMsg(text){
+  var msg = document.getElementById("shareMsg");
+  msg.textContent = text;
+  if(text){ setTimeout(function(){ if(msg.textContent === text) msg.textContent = ""; }, 3500); }
+}
+
+function copyText(text, onDone, onFail){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); onDone(); }
+    catch(e){ onFail(); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(onDone, fallback);
+  } else { fallback(); }
+}
+
+function copyShareText(){
+  copyText(shareMessage(),
+    function(){ setShareMsg(t("copied_share")); },
+    function(){ setShareMsg(t("copy_fail")); });
+}
+
+function renderAll(){ renderMods(); renderSettings(); renderCopy(); }
+function setPressed(id, on){ document.getElementById(id).setAttribute("aria-pressed", on ? "true" : "false"); }
+
+function applyLang(code){
+  var entry = null;
+  LANGS.forEach(function(l){ if(l.code === code) entry = l; });
+  if(!entry) entry = LANGS[0];
+  lang = entry.code;
+  document.documentElement.lang = entry.code;
+  document.documentElement.dir = entry.dir;
+  document.title = t("meta_title");
+  document.getElementById("metaDesc").setAttribute("content", t("meta_desc"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+    el.innerHTML = t(el.getAttribute("data-i18n-html"));
+  });
+  document.getElementById("switchbar").setAttribute("aria-label", t("switch_q"));
+  document.getElementById("donateBox").setAttribute("aria-label", t("donate_h"));
+  document.querySelectorAll("#langBtns button").forEach(function(btn){
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+  });
+  setShareMsg("");
+  document.getElementById("copyMsg").textContent = "";
+  renderAll();
+}
+
+/* language buttons, each in its own language */
+var langBtns = document.getElementById("langBtns");
+LANGS.forEach(function(l){
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = l.name;
+  btn.setAttribute("data-lang", l.code);
+  btn.setAttribute("lang", l.code);
+  btn.setAttribute("aria-pressed", "false");
+  btn.addEventListener("click", function(){ applyLang(l.code); });
+  langBtns.appendChild(btn);
+});
+
+document.getElementById("btnNoShader").addEventListener("click", function(){
+  mode = "noshader"; setPressed("btnNoShader", true); setPressed("btnShader", false); renderAll();
+});
+document.getElementById("btnShader").addEventListener("click", function(){
+  mode = "shader"; setPressed("btnShader", true); setPressed("btnNoShader", false); renderAll();
+});
+document.getElementById("btnPc").addEventListener("click", function(){
+  device = "pc"; setPressed("btnPc", true); setPressed("btnPhone", false); renderSettings(); renderCopy();
+});
+document.getElementById("btnPhone").addEventListener("click", function(){
+  device = "phone"; setPressed("btnPhone", true); setPressed("btnPc", false); renderSettings(); renderCopy();
+});
+
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var msg = document.getElementById("copyMsg");
+  copyText(document.getElementById("copyBox").textContent,
+    function(){
+      msg.textContent = t("copied");
+      setTimeout(function(){ msg.textContent = ""; }, 2500);
+    },
+    function(){ msg.textContent = t("copy_manual"); });
+});
+
+document.getElementById("shareBtn").addEventListener("click", function(){
+  if(navigator.share){
+    navigator.share({title:"Minecraft FPS Helper", text:shareMessage()}).then(function(){
+      setShareMsg(t("sent"));
+    }, function(err){
+      if(err && err.name === "AbortError") return;
+      copyShareText();
+    });
+  } else {
+    copyShareText();
+  }
+});
+document.getElementById("shareWa").addEventListener("click", function(){
+  window.open("https://wa.me/?text=" + encodeURIComponent(shareMessage()), "_blank", "noopener");
+});
+document.getElementById("shareTg").addEventListener("click", function(){
+  window.open("https://t.me/share/url?url=&text=" + encodeURIComponent(shareMessage()), "_blank", "noopener");
+});
+document.getElementById("shareMail").addEventListener("click", function(){
+  var a = document.createElement("a");
+  a.href = "mailto:?subject=" +
+    encodeURIComponent("Minecraft FPS Helper") +
+    "&body=" + encodeURIComponent(shareMessage());
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+document.getElementById("shareCopy").addEventListener("click", copyShareText);
+
+/* start in the visitor's browser language when we have it, else Hebrew */
+var startLang = "he";
+var navLang = (navigator.language || "").slice(0, 2).toLowerCase();
+LANGS.forEach(function(l){ if(l.code === navLang) startLang = l.code; });
+applyLang(startLang);
+</script>
+</body>
+</html>
